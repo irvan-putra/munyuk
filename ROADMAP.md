@@ -11,10 +11,11 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - CI builds the APK, runs the JVM tests, and gates coverage at 100% for the renderer's plain-Kotlin classes.
 - Signed release builds: munyuk's own key in Actions secrets, a cold copy in cadang, the certificate fingerprint in [SIGNING.md](SIGNING.md).
 - Launcher icon from `tools/badge_icon.py`: one picture, the version as a full-width strip, one variant.
+- Notification bubble: a conversation notification with the pet's line, a long-lived shortcut, bubble metadata, and the pet in the expanded panel. Confirmed on Irvan's phone at 0.1.4.
+- A crash screen instead of a silent close, and five diagnostic lines on the pet screen for the bubble's steps.
 
 ## Open
 
-- Notification bubble route — [#1](https://github.com/irvan-putra/munyuk/issues/1)
 - Overlay window and foreground service — [#2](https://github.com/irvan-putra/munyuk/issues/2)
 - Plugin bridge — [#3](https://github.com/irvan-putra/munyuk/issues/3)
 - Remote line to the desktop pet — [#4](https://github.com/irvan-putra/munyuk/issues/4)
