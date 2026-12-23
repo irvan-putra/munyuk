@@ -51,7 +51,7 @@ object PetPoster {
             "app and the Pet category both allow bubbles"
         }
 
-        guard("bubble") {
+        guard("bubble ready") {
             val notification = PetNotification.build(context, PetLines.lineFor(currentLineIndex()))
             val metadata = androidx.core.app.NotificationCompat.getBubbleMetadata(notification)
                 ?: throw IllegalStateException("the notification carries no bubble metadata")
@@ -71,7 +71,13 @@ object PetPoster {
             )
             check(panel.exported) { "the panel activity is not exported, so the system cannot start it" }
             val channelBubbles = PetNotification.channelAllowsBubbles(context)
-            "metadata, shortcut $shortcutId registered, panel startable, channel bubbles ${if (channelBubbles) "on" else "off"}"
+            val panelIntent = metadata.intent
+            check(panelIntent != null) { "the bubble has no panel intent" }
+            "posted notification is bubble-ready: metadata, shortcut $shortcutId registered, panel startable, channel bubbles ${if (channelBubbles) "on" else "off"}"
+        }
+
+        guard("posted") {
+            "posted with bubbles ${if (PetNotification.bubblesAllowed(context)) "on" else "off"}"
         }
 
         guard("alarm") {

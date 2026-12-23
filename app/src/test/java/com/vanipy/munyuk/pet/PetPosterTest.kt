@@ -25,7 +25,7 @@ class PetPosterTest {
         val steps = PetPoster.post(context)
 
         assertEquals(
-            listOf("permission", "channel", "shortcut", "notification", "bubbles allowed", "bubble", "alarm"),
+            listOf("permission", "channel", "shortcut", "notification", "bubbles allowed", "bubble ready", "posted", "alarm"),
             steps.map { it.name },
         )
         // Robolectric reports bubbles as off, which is a real state on a phone too.
@@ -59,7 +59,7 @@ class PetPosterTest {
     fun theBubbleLineChecksTheShortcutAndThePanel() {
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
-        val bubble = PetPoster.post(context).first { it.name == "bubble" }
+        val bubble = PetPoster.post(context).first { it.name == "bubble ready" }
 
         assertTrue(bubble.ok)
         assertTrue(bubble.detail.contains("shortcut"))
@@ -70,7 +70,7 @@ class PetPosterTest {
         PetPoster.post(context)
         val steps = PetPoster.post(context)
 
-        assertEquals(7, steps.size)
-        assertEquals(7, PetDiagnostics.snapshot().size)
+        assertEquals(8, steps.size)
+        assertEquals(8, PetDiagnostics.snapshot().size)
     }
 }

@@ -32,12 +32,18 @@ import com.vanipy.munyuk.R
  */
 object PetNotification {
     /**
-     * A new id on purpose: channel settings are sticky, so the channel created
-     * before 0.1.6 keeps whatever "show as bubbles" state it was given, and an
-     * existing install would never pick up the bubble permission.
+     * The channel the bubble notification posts on.
+     *
+     * It is the original id on purpose. 0.1.6 swapped it to pet-bubble to pick
+     * up allowBubbles, and the bubble stopped popping on the phone while it had
+     * worked on 0.1.5 with this id: the per-channel bubble flag the system keeps
+     * for a channel the user has never opened a settings page for is not the same
+     * as the app-wide switch, so a fresh id lost the working state. Keep this id.
      */
-    const val CHANNEL_ID = "pet-bubble"
-    const val LEGACY_CHANNEL_ID = "pet"
+    const val CHANNEL_ID = "pet"
+
+    /** The id 0.1.6 to 0.1.8 used; deleted on sight so settings show one Pet. */
+    const val RETIRED_CHANNEL_ID = "pet-bubble"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -57,10 +63,10 @@ object PetNotification {
             setAllowBubbles(true)
         }
         manager.createNotificationChannel(channel)
-        // Retire the pre-0.1.6 channel so the settings screen shows one Pet
-        // category, and so its sticky bubble state stops applying.
-        if (manager.getNotificationChannel(LEGACY_CHANNEL_ID) != null) {
-            manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        // Remove the short-lived pet-bubble channel so the settings screen shows
+        // one Pet category and the settings button points at the one that works.
+        if (manager.getNotificationChannel(RETIRED_CHANNEL_ID) != null) {
+            manager.deleteNotificationChannel(RETIRED_CHANNEL_ID)
         }
     }
 

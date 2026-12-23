@@ -20,9 +20,7 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
-    @Test
-    fun drawsTheBubblesOffScreen() {
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    private fun draw(activity: MainActivity, path: String) {
         val decor: View = activity.window.decorView
         val width = 1080
         val height = 2340
@@ -34,8 +32,22 @@ class ScreenshotTest {
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bitmap))
-        FileOutputStream(File("/tmp/bubbles-off.png")).use {
+        FileOutputStream(File(path)).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    @Test
+    fun drawsTheBubblesOffScreen() {
+        draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "/tmp/bubbles-off.png")
+    }
+
+    @Test
+    fun drawsTheScreenAfterPressingBubbleSettings() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        // The first launch asks for notifications; that is not the press.
+        org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
+        activity.findViewById<View>(R.id.bubble_settings).performClick()
+        draw(activity, "/tmp/bubble-settings-pressed.png")
     }
 }

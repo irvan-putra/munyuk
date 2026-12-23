@@ -2,6 +2,7 @@ package com.vanipy.munyuk
 
 import android.view.View
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -48,9 +49,11 @@ class BubbleHintTest {
         activity.findViewById<View>(R.id.bubble_settings).performClick()
 
         val started = org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
-        assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, started.action)
+        // The app's bubble settings page, the one that carries Show as bubbles.
+        assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS, started.action)
         assertEquals(activity.packageName, started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
-        // Package only: the page whose top carries the bubble switch.
         assertEquals(null, started.getStringExtra(android.provider.Settings.EXTRA_CHANNEL_ID))
+        val status = activity.findViewById<android.widget.TextView>(com.vanipy.munyuk.R.id.pet_status)
+        assertTrue(status.text.toString().contains("bubble settings: opened app notification bubble settings"))
     }
 }
