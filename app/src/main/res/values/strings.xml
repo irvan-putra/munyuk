@@ -4,4 +4,5 @@
     <string name="pet_shortcut_label">munyuk</string>
     <string name="pet_notification_title">munyuk</string>
     <string name="pet_bubble_permission">munyuk needs notifications to show its bubble.</string>
+    <string name="pet_button">Pet him</string>
 </resources>

@@ -14,7 +14,9 @@ import androidx.core.app.Person
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import android.widget.RemoteViews
 import com.vanipy.munyuk.MainActivity
+import com.vanipy.munyuk.PetReactionReceiver
 import com.vanipy.munyuk.PetBubbleActivity
 import com.vanipy.munyuk.R
 
@@ -38,6 +40,9 @@ object PetNotification {
     const val LEGACY_CHANNEL_ID = "pet"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
+
+    /** Notification large icon size: larger than any density's slot, so scaling is down only. */
+    const val LARGE_ICON_PX = 256
 
     fun notificationsAllowed(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -112,7 +117,7 @@ object PetNotification {
             false
         }
 
-    fun build(context: Context, line: String): Notification {
+    fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
         val person = person(context)
 
@@ -137,8 +142,22 @@ object PetNotification {
         val conversation = NotificationCompat.MessagingStyle(person)
             .addMessage(line, System.currentTimeMillis(), person)
 
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        builder
+            .setCustomContentView(contentViews(context, R.layout.notification_pet, line, reaction, 56))
+            .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
+            .addAction(
+                R.drawable.ic_notification,
+                context.getString(R.string.pet_button),
+                reactionPendingIntent(context),
+            )
+
+        return builder
             .setSmallIcon(R.drawable.ic_notification)
+            // The launcher icon carries the version strip and is small in a
+            // notification; the large icon is the pet alone, full height, drawn
+            // big enough for the system to scale down cleanly.
+            .setLargeIcon(PetThumbnail.render(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)
@@ -152,9 +171,26 @@ object PetNotification {
             .build()
     }
 
+    /** The picture, the line and the button, laid out the way the notification shows them. */
+    fun contentViews(context: Context, layout: Int, line: String, reaction: Boolean, sizeDp: Int): RemoteViews {
+        val views = RemoteViews(context.packageName, layout)
+        val sizePx = (sizeDp * context.resources.displayMetrics.density).toInt()
+        views.setImageViewBitmap(R.id.pet_image, PetThumbnail.render(context, sizePx, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
+        views.setTextViewText(R.id.pet_line, line)
+        views.setOnClickPendingIntent(R.id.pet_button, reactionPendingIntent(context))
+        return views
+    }
+
+    fun reactionPendingIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        1,
+        Intent(context, PetReactionReceiver::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
     /** Posts the pet's line. Throws what the system threw, so the caller can show it. */
-    fun post(context: Context, line: String) {
+    fun post(context: Context, line: String, reaction: Boolean = false) {
         context.getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, build(context, line))
+            .notify(NOTIFICATION_ID, build(context, line, reaction))
     }
 }
