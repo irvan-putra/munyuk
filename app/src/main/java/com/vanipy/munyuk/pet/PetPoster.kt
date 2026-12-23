@@ -24,7 +24,7 @@ object PetPoster {
 
         guard("channel") {
             PetNotification.ensureChannel(context)
-            "channel ${PetNotification.CHANNEL_ID} ready"
+            PetNotification.channelReport(context)
         }
 
         guard("shortcut") {
@@ -45,7 +45,7 @@ object PetPoster {
             check(PetNotification.appAllowsBubbles(context)) {
                 "bubbles are off for munyuk: turn on Bubbles (All) on munyuk's notification page"
             }
-            "app allows bubbles; channel ${if (PetNotification.channelAllowsBubbles(context)) "allows" else "reports not allowing"} bubbles"
+            "app allows bubbles; ${PetNotification.channelReport(context)}"
         }
 
         guard("bubble ready") {

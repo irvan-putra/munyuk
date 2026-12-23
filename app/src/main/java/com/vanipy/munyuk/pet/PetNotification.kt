@@ -8,8 +8,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.widget.RemoteViews
 import android.os.Build
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -31,7 +31,14 @@ import com.vanipy.munyuk.R
  * has bubbles switched off.
  */
 object PetNotification {
-    const val CHANNEL_ID = "pet"
+    /**
+     * The category pet notifications use.
+     *
+     * A new id on purpose: the old `pet` channel lost its bubble permission on
+     * this phone and Android will not grant it to an existing channel again. The
+     * old channel is left untouched, so nothing in it is migrated or lost.
+     */
+    const val CHANNEL_ID = "pet-bubble-v4"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -41,6 +48,12 @@ object PetNotification {
     fun notificationsAllowed(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** What Android says about the category the notification posts on. */
+    fun channelReport(context: Context): String {
+        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_ID)
+        return "channel $CHANNEL_ID canBubble=${channel?.canBubble() ?: false}"
+    }
 
     /** What the system actually allows, not what the code asked for. */
     fun channelAllowsBubbles(context: Context): Boolean =
@@ -58,15 +71,20 @@ object PetNotification {
     fun bubblesAllowed(context: Context): Boolean =
         appAllowsBubbles(context) && channelAllowsBubbles(context)
 
+    /**
+     * One channel, created once with bubbles asked for. The old pet channel is
+     * left exactly as it is, so nobody's settings there are migrated or lost.
+     */
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "The pet's bubble and its lines"
-            setShowBadge(false)
-            setAllowBubbles(true)
-        }
-        manager.createNotificationChannel(channel)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "The pet's bubble and its lines"
+                setShowBadge(false)
+                setAllowBubbles(true)
+            },
+        )
     }
 
     /** A long-lived sharing shortcut is what a bubble hangs from. */
@@ -110,7 +128,10 @@ object PetNotification {
     fun contentViews(context: Context, layout: Int, line: String, reaction: Boolean, sizeDp: Int): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
         val sizePx = (sizeDp * context.resources.displayMetrics.density).toInt()
-        views.setImageViewBitmap(R.id.pet_image, PetThumbnail.render(context, sizePx, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
+        views.setImageViewBitmap(
+            R.id.pet_image,
+            PetThumbnail.render(context, sizePx, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)),
+        )
         views.setTextViewText(R.id.pet_line, line)
         views.setOnClickPendingIntent(R.id.pet_button, reactionPendingIntent(context))
         return views
