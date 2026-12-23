@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>munyuk</title>
+<meta name="description" content="An Android pet that sits over your other apps, using the OpenPets pet format.">
+<style>
+  :root { color-scheme: dark; --bg:#14100d; --ink:#e8dcc8; --dim:#a89478; --line:#3a2e24; --warm:#c98a4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 1.9rem; margin: 0 0 .25rem; letter-spacing: .02em; }
+  h2 { font-size: 1.05rem; margin: 2.5rem 0 .6rem; color: var(--warm); }
+  p, li { color: var(--ink); }
+  .lede { color: var(--dim); margin: 0 0 1.5rem; }
+  a { color: var(--warm); }
+  a.anchor { color: var(--line); text-decoration: none; margin-left: .4rem; font-size: .85em; }
+  a.anchor:hover, a.anchor:focus { color: var(--warm); }
+  ul { padding-left: 1.1rem; }
+  li { margin: .25rem 0; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1.25rem; border:1px solid var(--line); border-radius:.6rem; background:#0f0c0a; }
+  canvas { width:192px; height:208px; image-rendering: pixelated; }
+  .controls { display:flex; gap:.5rem; }
+  button { font:inherit; font-size:.85rem; color:var(--ink); background:#221a14; border:1px solid var(--line); border-radius:.35rem; padding:.35rem .7rem; cursor:pointer; }
+  button[aria-pressed="true"] { border-color:var(--warm); color:var(--warm); }
+  .status { color:var(--dim); font-size:.8rem; min-height:1.2em; }
+  footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--dim); font-size:.8rem; }
+  code { color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>munyuk</h1>
+  <p class="lede">An Android pet that sits over your other apps. This page is the plan and a browser preview of the renderer; the app is on <a href="https://github.com/irvan-putra/munyuk">GitHub</a>.</p>
+
+  <p>munyuk reads pet packages in the classic <a href="https://github.com/OpenPetsHQ/openpets">OpenPets</a> format: a <code>pet.json</code> and one 8-column atlas of 192×208 frames. It is an Android take on that idea, not a port of the desktop app. The research behind it is <a href="https://vanipy.com/kaji/openpets-android/">OpenPets on Android</a>.</p>
+
+  <h2 id="renderer">The renderer<a class="anchor" href="#renderer" aria-label="Link to this section">#</a></h2>
+  <div class="stage">
+    <canvas id="pet" width="192" height="208" aria-label="munyuk the monkey, animated"></canvas>
+    <div class="controls" role="group" aria-label="Animation">
+      <button id="idle" aria-pressed="true">idle</button>
+      <button id="walk" aria-pressed="false">walk</button>
+    </div>
+    <p class="status" id="status">loading the pet package</p>
+  </div>
+  <p>This is the same <code>pet.json</code> and the same atlas the app ships, drawn by the same row and column rules: row 0 is the six-frame idle loop, row 1 is the walk.</p>
+
+  <h2 id="what-works">What works<a class="anchor" href="#what-works" aria-label="Link to this section">#</a></h2>
+  <ul>
+    <li>Pet package reader: <code>pet.json</code> plus the atlas grid, with a reason when a package is rejected.</li>
+    <li>Idle animation: the six-frame breathing loop in row 0, played in an Android view and here.</li>
+    <li>One built-in pet, drawn by <code>tools/make_spritesheet.py</code>.</li>
+  </ul>
+
+  <h2 id="not-built">What is not built<a class="anchor" href="#not-built" aria-label="Link to this section">#</a></h2>
+  <ul>
+    <li>The notification bubble route.</li>
+    <li>The overlay window and its foreground service.</li>
+    <li>The plugin bridge, the remote line, reactions and movement outside the app.</li>
+  </ul>
+  <p>Each open item is an issue on the repo; <a href="https://github.com/irvan-putra/munyuk/blob/main/ROADMAP.md">the roadmap</a> is the list.</p>
+
+  <h2 id="links">Links<a class="anchor" href="#links" aria-label="Link to this section">#</a></h2>
+  <ul>
+    <li><a href="https://github.com/irvan-putra/munyuk">Source</a></li>
+    <li><a href="https://github.com/irvan-putra/munyuk/blob/main/ROADMAP.md">Roadmap</a></li>
+    <li><a href="https://github.com/irvan-putra/munyuk/issues">Issues</a></li>
+  </ul>
+
+  <footer>
+    <p>munyuk is built with AI assistance at Irvan's direction, and not everything here has been reviewed by him. The pet format and the desktop app are <a href="https://github.com/OpenPetsHQ/openpets">OpenPets</a>, MIT licensed; the artwork here is ours.</p>
+  </footer>
+</main>
+<script src="munyuk.js"></script>
+</body>
+</html>
