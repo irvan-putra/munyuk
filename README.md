@@ -6,9 +6,9 @@ munyuk reads pet packages in the classic [OpenPets](https://github.com/OpenPetsH
 
 Site: https://vanipy.com/munyuk/
 
-APK: [munyuk-v0.1.21.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.21/munyuk-v0.1.21.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It is installed on Irvan's phone, and the app's own screen reports what that phone allows.
+APK: [munyuk-v0.1.22.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.22/munyuk-v0.1.22.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It is installed on Irvan's phone, and the app's own screen reports what that phone allows.
 
-The picture in the shade is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar; it does not grow into an image. A big picture there would cost the bubble: `BigPictureStyle` and `MessagingStyle` are exclusive, and `MessagingStyle` with a `Person` is what makes a notification bubble at all. A custom content view costs it too, in either form, so the notification is drawn entirely by the system and the card lives in the bubble. Its small icon is `ic_notification_small`, a one-colour silhouette of the pet's head, because the launcher icon's version strip turns to mush at 24dp.
+The picture in the shade is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar; it does not grow into an image. A big picture there would cost the bubble: `BigPictureStyle` and `MessagingStyle` are exclusive, and `MessagingStyle` with a `Person` is what makes a notification bubble at all. A custom content view costs it too, in either form, so the notification is drawn entirely by the system and the card lives in the bubble. Its small icon is `ic_notification_small`, a one-colour silhouette of the pet's head, because the launcher icon's version strip turns to mush at 24dp. The shape fills the 24-unit box the way Android's own icons do: measured in pixels it is 22 wide and 21 tall, centred at 12, 12.5, against a 22-in-24 reference circle at 22 by 22.
 
 ## What works
 

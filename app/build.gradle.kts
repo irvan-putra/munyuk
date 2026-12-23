@@ -15,8 +15,8 @@ android {
         applicationId = "com.vanipy.munyuk"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "0.1.21"
+        versionCode = 23
+        versionName = "0.1.22"
     }
 
     signingConfigs {
