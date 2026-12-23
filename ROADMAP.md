@@ -11,8 +11,9 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - CI builds the APK, runs the JVM tests, and gates coverage at 100% for the renderer's plain-Kotlin classes.
 - Signed release builds: munyuk's own key in Actions secrets, a cold copy in cadang, the certificate fingerprint in [SIGNING.md](SIGNING.md).
 - Launcher icon from `tools/badge_icon.py`: one picture, the version as a full-width strip, one variant.
-- Notification bubble: a conversation notification with the pet's line, a long-lived shortcut, bubble metadata, and the pet in the expanded panel. Confirmed on Irvan's phone at 0.1.4. The category it posts on is `pet-bubble-v4`, created with bubbles asked for, because an existing category that lost the permission never gets it back.
-- A crash screen instead of a silent close, and one diagnostic line on the pet screen for each step of the bubble's path.
+- Notification bubble: a conversation notification with the pet's line, a long-lived shortcut, bubble metadata, and the pet in the expanded panel. Confirmed on Irvan's phone at 0.1.4, and being tested again at 0.1.15 with the plain notification. The category it posts on is `pet-bubble-v4`, a fresh id so the old `pet` category and its settings are left alone.
+- A crash screen instead of a silent close, and one diagnostic line on the pet screen for each step of the bubble's path. The channel's own `canBubble` is not among them: Android resets that field for every channel an app creates, so a false there is the system's default, not a verdict; `areBubblesAllowed` is the value that means something.
+- Out of 0.1.15 while the bubble is tested: the picture, the custom notification layout and the Pet him button. They come back with the result.
 
 ## Open
 
