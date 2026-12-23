@@ -54,7 +54,7 @@ class MainActivity : Activity() {
             setTextColor(0xFFC98A4B.toInt())
             textSize = 12f
             gravity = Gravity.CENTER
-            text = "bubbles are off for munyuk, so the pet cannot float over your apps. Turn them on in munyuk's notification settings."
+            text = "bubbles are off for munyuk, so the pet cannot float over your apps. On the page that opens, \"Show as bubbles\" sits at the top, under the app name."
         }
         val bubbleSettings = Button(this).apply {
             id = R.id.bubble_settings
@@ -141,8 +141,10 @@ class MainActivity : Activity() {
 
     /** Straight to the Pet category's page, with two fallbacks. */
     private fun openBubbleSettings() {
-        // The app-wide bubble switch lives on the app's notification page; the
-        // channel page is the fallback, then the app's own details page.
+        // munyuk's own notification page, opened with the package alone: that is
+        // the page whose top carries "Show as bubbles" under the app name, above
+        // the category list. The channel page and the app's details page are the
+        // fallbacks for phones that refuse it.
         val steps = listOf(
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),

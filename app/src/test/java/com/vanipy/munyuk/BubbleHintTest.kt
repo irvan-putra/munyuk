@@ -50,5 +50,7 @@ class BubbleHintTest {
         val started = org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
         assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, started.action)
         assertEquals(activity.packageName, started.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
+        // Package only: the page whose top carries the bubble switch.
+        assertEquals(null, started.getStringExtra(android.provider.Settings.EXTRA_CHANNEL_ID))
     }
 }
