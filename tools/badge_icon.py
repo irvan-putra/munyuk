@@ -164,6 +164,11 @@ def written_paths(res_dir):
     return [os.path.join(res_dir, "drawable", "ic_launcher.png")]
 
 
+def pixels(path):
+    with Image.open(path) as img:
+        return img.size, img.convert("RGBA").tobytes()
+
+
 def check(version, res_dir):
     """Fail unless every committed resource matches this script's output."""
     tmp = tempfile.mkdtemp(prefix="munyuk-icons-")
@@ -172,7 +177,9 @@ def check(version, res_dir):
         bad = []
         for generated in written_paths(tmp):
             committed = os.path.join(res_dir, os.path.relpath(generated, tmp))
-            if not os.path.exists(committed) or open(committed, "rb").read() != open(generated, "rb").read():
+            # Compare pixels, not PNG bytes: the encoder's zlib build differs
+            # between machines, the drawn picture does not.
+            if not os.path.exists(committed) or pixels(committed) != pixels(generated):
                 bad.append(os.path.relpath(committed, res_dir))
         if bad:
             sys.exit("committed launcher resources differ from the generator: " + ", ".join(bad))
