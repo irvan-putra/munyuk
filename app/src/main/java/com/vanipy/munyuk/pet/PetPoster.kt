@@ -46,7 +46,7 @@ object PetPoster {
                 "bubbles are off for munyuk: turn them on in munyuk's notification settings"
             }
             check(PetNotification.channelAllowsBubbles(context)) {
-                "the Pet category has bubbles off in munyuk's notification settings"
+                "the Pet category has Show as bubbles off; Android does not let the app change it (Notification categories > Pet)"
             }
             "app and the Pet category both allow bubbles"
         }

@@ -24,6 +24,7 @@ import com.vanipy.munyuk.pet.PetView
 /** Shows the built-in pet, and a button that puts it in the notification shade. */
 class MainActivity : Activity() {
     private lateinit var status: TextView
+    private lateinit var bubbleHint: TextView
 
     /** What the notification currently in the shade was posted with. */
     private var lastPostedWithBubblesOn: Boolean? = null
@@ -52,12 +53,12 @@ class MainActivity : Activity() {
             text = "Notification settings"
             setOnClickListener { openNotificationSettings() }
         }
-        val bubbleHint = TextView(this).apply {
+        bubbleHint = TextView(this).apply {
             id = R.id.bubble_hint
             setTextColor(0xFFC98A4B.toInt())
             textSize = 12f
             gravity = Gravity.CENTER
-            text = "bubbles are off for munyuk, so the pet cannot float over your apps. On the page that opens, \"Show as bubbles\" sits at the top, under the app name."
+            text = ""
         }
         val bubbleSettings = Button(this).apply {
             id = R.id.bubble_settings
@@ -154,6 +155,15 @@ class MainActivity : Activity() {
     internal fun refreshBubbleHint(allowed: Boolean = PetNotification.bubblesAllowed(this)) {
         findViewById<android.view.View>(R.id.bubble_row)?.visibility =
             if (allowed) android.view.View.GONE else android.view.View.VISIBLE
+        // Name only a switch that exists on the phone: the app-wide Bubbles page.
+        // The category's own state is not user-visible on every One UI build, so
+        // when that is the missing half the app says it is handling it.
+        bubbleHint.text = when {
+            PetNotification.appAllowsBubbles(this) && !PetNotification.channelAllowsBubbles(this) ->
+                "munyuk is setting up its Pet bubble category. Reopen the app once after this update."
+            else ->
+                "bubbles are off for munyuk, so the pet cannot float over your apps. Turn on Bubbles (All) on munyuk's notification page."
+        }
     }
 
     /**

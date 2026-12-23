@@ -42,8 +42,11 @@ object PetNotification {
      */
     const val CHANNEL_ID = "pet"
 
-    /** The id 0.1.6 to 0.1.8 used; deleted on sight so settings show one Pet. */
+    /** The id 0.1.6 to 0.1.8 used. Not touched: deleting channels to fix bubble state was the mistake. */
     const val RETIRED_CHANNEL_ID = "pet-bubble"
+
+    /** Created only when the phone will not let the existing category allow bubbles. */
+    const val FALLBACK_CHANNEL_ID = "pet-bubbles"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -60,20 +63,43 @@ object PetNotification {
         val channel = NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "The pet's bubble and its lines"
             setShowBadge(false)
+            // Asked for at creation. Android 11 and later ignore it: from API 30
+            // the per-channel bubble flag belongs to the user, and the app cannot
+            // set or change it. The line on the pet screen says so instead.
             setAllowBubbles(true)
         }
+        // Created or updated on every start: allow-bubbles is app-settable and not
+        // one of the fields a user locks, so an existing channel can pick it up
+        // without the id being deleted and recreated.
         manager.createNotificationChannel(channel)
-        // Remove the short-lived pet-bubble channel so the settings screen shows
-        // one Pet category and the settings button points at the one that works.
-        if (manager.getNotificationChannel(RETIRED_CHANNEL_ID) != null) {
-            manager.deleteNotificationChannel(RETIRED_CHANNEL_ID)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !channelAllowsBubbles(context, CHANNEL_ID)) {
+            // The phone kept the old state. One new id, created with bubbles
+            // allowed from the start, is the only route left; the existing
+            // channel is left alone.
+            if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
+                manager.createNotificationChannel(
+                    NotificationChannel(FALLBACK_CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                        description = "The pet's bubble and its lines"
+                        setShowBadge(false)
+                        setAllowBubbles(true)
+                    },
+                )
+            }
         }
     }
 
     /** What the system actually allows, not what the code asked for. */
-    fun channelAllowsBubbles(context: Context): Boolean =
+    fun channelAllowsBubbles(context: Context, channelId: String = activeChannelId(context)): Boolean =
         context.getSystemService(NotificationManager::class.java)
-            .getNotificationChannel(CHANNEL_ID)?.canBubble() ?: false
+            .getNotificationChannel(channelId)?.canBubble() ?: false
+
+    /** The category the notification posts on: the original one unless only the fallback can bubble. */
+    fun activeChannelId(context: Context): String {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(CHANNEL_ID)?.canBubble() == true) return CHANNEL_ID
+        if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID)?.canBubble() == true) return FALLBACK_CHANNEL_ID
+        return CHANNEL_ID
+    }
 
     /** Both switches the phone has to have on for a bubble to appear. */
     fun bubblesAllowed(context: Context): Boolean =
@@ -148,7 +174,7 @@ object PetNotification {
         val conversation = NotificationCompat.MessagingStyle(person)
             .addMessage(line, System.currentTimeMillis(), person)
 
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, activeChannelId(context))
         builder
             .setCustomContentView(contentViews(context, R.layout.notification_pet, line, reaction, 56))
             .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
