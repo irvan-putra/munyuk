@@ -58,6 +58,30 @@ class NotificationShotTest {
         save(card(R.layout.notification_pet, "drink some water"), "/tmp/notification-collapsed.png")
     }
 
+    /** The notification's small icon as the status bar draws it, and blown up. */
+    @Test
+    fun drawsTheSmallIcon() {
+        val sizes = listOf(24, 96)
+        val gap = (12 * density).toInt()
+        val width = sizes.sumOf { (it * density).toInt() } + gap * (sizes.size + 1)
+        val height = (96 * density).toInt() + gap * 2
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.parseColor("#1B1510"))
+        var x = gap.toFloat()
+        for (size in sizes) {
+            val drawable = context.getDrawable(R.drawable.ic_notification_small)!!
+            val px = (size * density).toInt()
+            drawable.setBounds(0, 0, px, px)
+            canvas.save()
+            canvas.translate(x, gap.toFloat())
+            drawable.draw(canvas)
+            canvas.restore()
+            x += px + gap
+        }
+        save(bitmap, "/tmp/small-icon.png")
+    }
+
     @Test
     fun drawsTheIconComparison() {
         val slot = (72 * density).toInt()

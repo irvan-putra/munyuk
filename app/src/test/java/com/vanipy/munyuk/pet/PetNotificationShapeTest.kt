@@ -1,6 +1,7 @@
 package com.vanipy.munyuk.pet
 
 import android.app.Application
+import com.vanipy.munyuk.R
 import androidx.core.app.NotificationCompat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -29,7 +30,9 @@ class PetNotificationShapeTest {
         // The card is in the expanded form only; the collapsed row the bubble
         // hangs from stays the system's own.
         assertEquals(null, notification.contentView)
-        assertNotNull(notification.bigContentView)
+        assertEquals(null, notification.bigContentView)
+        // The small icon is the silhouette, not the launcher bitmap.
+        assertEquals(R.drawable.ic_notification_small, notification.icon)
         // What a bubble needs is still there.
         assertNotNull(
             NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),

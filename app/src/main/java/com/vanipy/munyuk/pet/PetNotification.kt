@@ -170,13 +170,13 @@ object PetNotification {
     )
 
     /**
-     * The system's own notification, with the app's card only in the expanded
-     * form: the pet's picture, the title and the line.
+     * The system's own notification: the pet's picture as the large icon, the
+     * title, one line, and the Pet him button.
      *
-     * The collapsed row stays the system's messaging layout, which is the view a
-     * bubble hangs from; the expanded form is what the shade shows when it is
-     * pulled open. At 0.1.16 both views were custom and the bubble went; this
-     * leaves the one the bubble uses alone.
+     * No custom content view in either form. A custom collapsed row cost the
+     * bubble at 0.1.16 and a custom expanded row cost it again at 0.1.20, so the
+     * shade is drawn entirely by the system and the card lives in the bubble's
+     * own activity instead.
      */
     fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
@@ -204,11 +204,12 @@ object PetNotification {
             .addMessage(line, System.currentTimeMillis(), person)
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            // The small icon is a silhouette the system tints; the launcher icon
+            // carries the version strip and turns to mush at 24dp.
+            .setSmallIcon(R.drawable.ic_notification_small)
             // The launcher icon carries the version strip and is small here; the
             // large icon is the pet alone, full height.
             .setLargeIcon(PetThumbnail.render(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
-            .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)
