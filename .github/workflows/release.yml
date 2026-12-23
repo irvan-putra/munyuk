@@ -53,5 +53,5 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
-          cp app/build/outputs/apk/release/app-release.apk "munyuk-$version-release.apk"
-          gh release upload "$GITHUB_REF_NAME" "munyuk-$version-release.apk" --clobber
+          cp app/build/outputs/apk/release/app-release.apk "munyuk-v$version.apk"
+          gh release upload "$GITHUB_REF_NAME" "munyuk-v$version.apk" --clobber

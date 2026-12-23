@@ -1,16 +1,21 @@
 package com.vanipy.munyuk
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.vanipy.munyuk.pet.PetPackageResult
+import com.vanipy.munyuk.pet.PetLines
+import com.vanipy.munyuk.pet.PetNotification
 import com.vanipy.munyuk.pet.PetPackageReader
+import com.vanipy.munyuk.pet.PetPackageResult
 import com.vanipy.munyuk.pet.PetView
 
-/** Shows the built-in pet. The bubble and the overlay come later. */
+/** Shows the built-in pet and posts its bubble. The overlay comes later. */
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,5 +39,31 @@ class MainActivity : Activity() {
             is PetPackageResult.Ok -> view.show(result.pet, atlas)
             is PetPackageResult.Invalid -> label.text = result.reason
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        } else {
+            postBubble()
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS &&
+            grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        ) {
+            postBubble()
+        }
+    }
+
+    private fun postBubble() {
+        val index = PetLines.indexAt(System.currentTimeMillis() / 60_000, PetBubbleActivity.UPDATE_MINUTES)
+        PetNotification.post(this, PetLines.lineFor(index))
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 1
     }
 }

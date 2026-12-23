@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">munyuk</string>
+    <string name="pet_shortcut_label">munyuk</string>
+    <string name="pet_notification_title">munyuk</string>
+    <string name="pet_bubble_permission">munyuk needs notifications to show its bubble.</string>
+</resources>

@@ -49,6 +49,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     kotlinOptions {
         jvmTarget = "17"
     }
@@ -58,11 +62,15 @@ jacoco {
     toolVersion = "0.8.12"
 }
 
+// JaCoCo cannot see classes Robolectric loads in its own classloader on JDK 17
+// (includeNoLocationClasses breaks the test JVM), so the coverage gate covers
+// the plain-Kotlin classes. PetNotification is tested under Robolectric but is
+// outside this gate; issue #6 tracks making the agent see it.
 // The renderer's logic is plain Kotlin, so it is covered on the JVM. The Android
 // view and activity need an instrumented run; that is an open roadmap item.
 val coveredClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
     include("com/vanipy/munyuk/pet/*.class")
-    exclude("**/PetView*")
+    exclude("**/PetView*", "**/PetNotification*")
 }
 
 val coveredExec = fileTree(layout.buildDirectory) {
@@ -95,7 +103,10 @@ tasks.register<JacocoCoverageVerification>("coverageCheck") {
 }
 
 dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
     // Android ships org.json; the JVM test run needs its own copy.
     testImplementation("org.json:json:20240303")
 }
