@@ -37,6 +37,28 @@ class ScreenshotTest {
         }
     }
 
+    /** The bubble's card, at the size the bubble asks for. */
+    private fun drawBubble(activity: PetBubbleActivity, path: String) {
+        val decor: View = activity.window.decorView
+        val width = (360 * activity.resources.displayMetrics.density).toInt()
+        val height = (280 * activity.resources.displayMetrics.density).toInt()
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        decor.layout(0, 0, width, height)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        decor.draw(Canvas(bitmap))
+        FileOutputStream(File(path)).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Test
+    fun drawsTheBubbleCard() {
+        drawBubble(Robolectric.buildActivity(PetBubbleActivity::class.java).setup().get(), "/tmp/bubble-card.png")
+    }
+
     @Test
     fun drawsThePetScreen() {
         draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "/tmp/pet-screen.png")

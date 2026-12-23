@@ -12,8 +12,10 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - Signed release builds: munyuk's own key in Actions secrets, a cold copy in cadang, the certificate fingerprint in [SIGNING.md](SIGNING.md).
 - Launcher icon from `tools/badge_icon.py`: one picture, the version as a full-width strip, one variant.
 - Notification bubble: a conversation notification with the pet's line, a long-lived shortcut, bubble metadata, and the pet in the expanded panel. Confirmed on Irvan's phone at 0.1.4, at 0.1.15 with a plain notification, and at 0.1.17 with the Pet him action on it. The same notification with the app's own card did not float at 0.1.16, so the card is retired and the picture is the notification's large icon instead. It posts on one category, `pet-bubble`, named "Pet bubble", and the categories earlier builds created (`pet`, `pet-bubble-v4`, and a versioned `pet-0.1.x`) are deleted when it is made, so the phone's notification page has a single entry.
+- The bubble's own panel: a card with the pet, its current line and the Pet him button, sized for a floating window. The card is the bubble activity's layout, not a custom content view on the notification.
 - A crash screen instead of a silent close, and one diagnostic line on the pet screen for each step of the bubble's path. The channel's own `canBubble` is not among them: Android resets that field for every channel an app creates, so a false there is the system's default, not a verdict; `areBubblesAllowed` is the value that means something.
 - Ruled out by the bubble: a custom content view on the notification. The card looked better and cost the bubble; the picture is the large icon instead.
+- Ruled out by the bubble: `BigPictureStyle` for a big image in the shade. A notification has one style, and `MessagingStyle` with a `Person` is what makes it bubble; the picture stays the large icon.
 
 ## Open
 
