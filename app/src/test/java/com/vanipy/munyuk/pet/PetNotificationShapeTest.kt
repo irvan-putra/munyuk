@@ -19,24 +19,18 @@ class PetNotificationShapeTest {
     private val context: Application get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun theNotificationCarriesItsOwnLayouts() {
+    fun theNotificationIsPlainAndStillCarriesTheBubble() {
         val notification = PetNotification.build(context, "still here")
 
-        // Custom content: the picture, the line and the button, in both forms.
-        assertNotNull(notification.contentView)
-        assertNotNull(notification.bigContentView)
+        // Plain: the system draws it, nothing of ours is layered on top.
+        assertEquals(null, notification.contentView)
+        assertEquals(null, notification.bigContentView)
+        assertEquals(null, notification.actions)
+        // What a bubble needs is still there.
         assertNotNull(
             NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),
         )
         assertNotNull(NotificationCompat.getBubbleMetadata(notification))
-    }
-
-    @Test
-    fun theButtonIsAnActionToo() {
-        val notification = PetNotification.build(context, "still here")
-
-        assertEquals(1, notification.actions.size)
-        assertEquals("Pet him", notification.actions[0].title.toString())
     }
 
     @Test

@@ -24,7 +24,6 @@ import com.vanipy.munyuk.pet.PetView
 /** Shows the built-in pet, and a button that puts it in the notification shade. */
 class MainActivity : Activity() {
     private lateinit var status: TextView
-    private lateinit var bubbleHint: TextView
 
     /** What the notification currently in the shade was posted with. */
     private var lastPostedWithBubblesOn: Boolean? = null
@@ -53,24 +52,6 @@ class MainActivity : Activity() {
             text = "Notification settings"
             setOnClickListener { openNotificationSettings() }
         }
-        bubbleHint = TextView(this).apply {
-            id = R.id.bubble_hint
-            setTextColor(0xFFC98A4B.toInt())
-            textSize = 12f
-            gravity = Gravity.CENTER
-            text = ""
-        }
-        val bubbleSettings = Button(this).apply {
-            id = R.id.bubble_settings
-            text = "Bubble settings"
-            setOnClickListener { openBubbleSettings() }
-        }
-        val bubbleRow = LinearLayout(this).apply {
-            id = R.id.bubble_row
-            orientation = LinearLayout.VERTICAL
-            addView(bubbleHint)
-            addView(bubbleSettings)
-        }
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -81,7 +62,6 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 32)
             addView(status)
-            addView(bubbleRow)
             addView(controls)
             addView(label)
         }
@@ -103,7 +83,6 @@ class MainActivity : Activity() {
         // Pet category even before the first post.
         PetNotification.ensureChannel(this)
         status.text = "not shown yet · ${describePermission()}"
-        refreshBubbleHint()
         if (!PetNotification.notificationsAllowed(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         }
@@ -121,7 +100,7 @@ class MainActivity : Activity() {
 
     private fun post() {
         PetPoster.post(this)
-        lastPostedWithBubblesOn = PetNotification.bubblesAllowed(this)
+        lastPostedWithBubblesOn = PetNotification.appAllowsBubbles(this)
         status.text = PetDiagnostics.summary()
     }
 
@@ -146,72 +125,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        val allowed = PetNotification.bubblesAllowed(this)
-        refreshBubbleHint(allowed)
-        maybeRepost(allowed)
-    }
-
-    /** The line and its button exist only while bubbles are actually off. */
-    internal fun refreshBubbleHint(allowed: Boolean = PetNotification.bubblesAllowed(this)) {
-        findViewById<android.view.View>(R.id.bubble_row)?.visibility =
-            if (allowed) android.view.View.GONE else android.view.View.VISIBLE
-        // Name only a switch that exists on the phone: the app-wide Bubbles page.
-        // The category's own state is not user-visible on every One UI build, so
-        // when that is the missing half the app says it is handling it.
-        bubbleHint.text = when {
-            PetNotification.appAllowsBubbles(this) && !PetNotification.channelAllowsBubbles(this) ->
-                "Android is not allowing munyuk's bubble category, and the app cannot change that. The diagnostics below say what it reports."
-            else ->
-                "bubbles are off for munyuk, so the pet cannot float over your apps. Turn on Bubbles (All) on munyuk's notification page."
-        }
-    }
-
-    /**
-     * Straight to the page that carries "Show as bubbles".
-     *
-     * Order, and what each one opens:
-     *  1. ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS (API 29+) - the app's bubble
-     *     settings: "Show as bubbles" with the app's categories under it.
-     *  2. ACTION_APP_NOTIFICATION_SETTINGS - the app's notification page, one
-     *     level up; the bubble row is below the fold there.
-     *  3. ACTION_CHANNEL_NOTIFICATION_SETTINGS - the Pet category alone.
-     *  4. ACTION_APPLICATION_DETAILS_SETTINGS - the app's own page, last resort.
-     * Whichever answers is named on screen and in the diagnostics, so a report
-     * from a phone says which page actually opened.
-     */
-    private fun openBubbleSettings() {
-        val candidates = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                add(
-                    "app notification bubble settings" to Intent(Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
-                )
-            }
-            add(
-                "app notification settings" to Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
-            )
-            add(
-                "channel notification settings" to Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                    .putExtra(Settings.EXTRA_CHANNEL_ID, PetNotification.CHANNEL_ID),
-            )
-            add(
-                "app details" to Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
-            )
-        }
-        for ((label, intent) in candidates) {
-            try {
-                startActivity(intent)
-                status.text = "bubble settings: opened $label"
-                PetDiagnostics.record("bubble settings", true, label)
-                return
-            } catch (error: android.content.ActivityNotFoundException) {
-                continue
-            }
-        }
-        status.text = "bubble settings: no settings page answered"
-        PetDiagnostics.record("bubble settings", false, "no settings page answered")
+        maybeRepost(PetNotification.appAllowsBubbles(this))
     }
 
     private fun openNotificationSettings() {

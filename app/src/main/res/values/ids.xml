@@ -2,7 +2,4 @@
 <resources>
     <item name="show_pet" type="id" />
     <item name="pet_status" type="id" />
-    <item name="bubble_hint" type="id" />
-    <item name="bubble_settings" type="id" />
-    <item name="bubble_row" type="id" />
 </resources>

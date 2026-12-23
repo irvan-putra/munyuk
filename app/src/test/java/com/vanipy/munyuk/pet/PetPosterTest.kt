@@ -25,12 +25,12 @@ class PetPosterTest {
         val steps = PetPoster.post(context)
 
         assertEquals(
-            listOf("permission", "channel", "shortcut", "notification", "bubbles allowed", "bubble ready", "posted", "alarm"),
+            listOf("permission", "channel", "shortcut", "notification", "bubbles", "bubble ready", "posted", "alarm"),
             steps.map { it.name },
         )
         // Robolectric reports bubbles as off, which is a real state on a phone too.
-        assertTrue(steps.filter { it.name != "bubbles allowed" }.all { it.ok })
-        val bubbles = steps.first { it.name == "bubbles allowed" }
+        assertTrue(steps.filter { it.name != "bubbles" }.all { it.ok })
+        val bubbles = steps.first { it.name == "bubbles" }
         assertEquals(false, bubbles.ok)
         assertTrue(bubbles.detail.contains("notification page"))
         assertNotNull(

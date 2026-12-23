@@ -34,9 +34,8 @@ object PetNotification {
     /**
      * The category pet notifications use.
      *
-     * A new id on purpose: the old `pet` channel lost its bubble permission on
-     * this phone and Android will not grant it to an existing channel again. The
-     * old channel is left untouched, so nothing in it is migrated or lost.
+     * A new id on purpose, so the old `pet` category and anything set in it are
+     * left exactly as they are. Nothing is migrated or deleted.
      */
     const val CHANNEL_ID = "pet-bubble-v4"
     const val NOTIFICATION_ID = 1
@@ -49,27 +48,28 @@ object PetNotification {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    /** What Android says about the category the notification posts on. */
-    fun channelReport(context: Context): String {
-        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_ID)
-        return "channel $CHANNEL_ID canBubble=${channel?.canBubble() ?: false}"
-    }
+    /**
+     * Whether the category the notification posts on exists.
+     *
+     * The channel's own `canBubble` is deliberately not reported: Android resets
+     * it to unset for every channel an app creates, so it reads false whatever
+     * the app asks for and says nothing about whether a bubble will appear. The
+     * one app-level answer that does mean something is [appAllowsBubbles].
+     */
+    fun channelReport(context: Context): String =
+        if (context.getSystemService(NotificationManager::class.java).getNotificationChannel(CHANNEL_ID) != null) {
+            "channel $CHANNEL_ID exists"
+        } else {
+            "channel $CHANNEL_ID is missing"
+        }
 
-    /** What the system actually allows, not what the code asked for. */
-    fun channelAllowsBubbles(context: Context): Boolean =
-        context.getSystemService(NotificationManager::class.java)
-            .getNotificationChannel(CHANNEL_ID)?.canBubble() ?: false
-
+    /** The app-level bubbles switch, the only one an app can read and the user can set. */
     fun appAllowsBubbles(context: Context): Boolean =
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             true
         } else {
             context.getSystemService(NotificationManager::class.java).areBubblesAllowed()
         }
-
-    /** Both switches the phone has to have on for a bubble to appear. */
-    fun bubblesAllowed(context: Context): Boolean =
-        appAllowsBubbles(context) && channelAllowsBubbles(context)
 
     /**
      * One channel, created once with bubbles asked for. The old pet channel is
@@ -144,6 +144,14 @@ object PetNotification {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
+    /**
+     * The plain notification: title, one line, and the conversation the bubble
+     * hangs from.
+     *
+     * No custom content view, no picture and no action button, so a bubble that
+     * fails to appear cannot be blamed on the layout the app layers on top.
+     * [reaction] and [contentViews] stay for the build that puts them back.
+     */
     fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
         val person = person(context)
@@ -169,21 +177,8 @@ object PetNotification {
         val conversation = NotificationCompat.MessagingStyle(person)
             .addMessage(line, System.currentTimeMillis(), person)
 
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-        builder
-            .setCustomContentView(contentViews(context, R.layout.notification_pet, line, reaction, 56))
-            .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
-            .addAction(
-                R.drawable.ic_notification,
-                context.getString(R.string.pet_button),
-                reactionPendingIntent(context),
-            )
-
-        return builder
+        return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            // The launcher icon carries the version strip and is small in a
-            // notification; the large icon is the pet alone, full height.
-            .setLargeIcon(PetThumbnail.render(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)

@@ -41,11 +41,11 @@ object PetPoster {
             "posted to the shade"
         }
 
-        guard("bubbles allowed") {
+        guard("bubbles") {
             check(PetNotification.appAllowsBubbles(context)) {
                 "bubbles are off for munyuk: turn on Bubbles (All) on munyuk's notification page"
             }
-            "app allows bubbles; ${PetNotification.channelReport(context)}"
+            "app allows bubbles"
         }
 
         guard("bubble ready") {
@@ -67,14 +67,13 @@ object PetPoster {
                 0,
             )
             check(panel.exported) { "the panel activity is not exported, so the system cannot start it" }
-            val channelBubbles = PetNotification.channelAllowsBubbles(context)
             val panelIntent = metadata.intent
             check(panelIntent != null) { "the bubble has no panel intent" }
-            "posted notification is bubble-ready: metadata, shortcut $shortcutId registered, panel startable, channel bubbles ${if (channelBubbles) "on" else "off"}"
+            "posted notification is bubble-ready: metadata, shortcut $shortcutId registered, panel startable"
         }
 
         guard("posted") {
-            "posted with bubbles ${if (PetNotification.bubblesAllowed(context)) "on" else "off"}"
+            "posted with bubbles ${if (PetNotification.appAllowsBubbles(context)) "on" else "off"}"
         }
 
         guard("alarm") {

@@ -13,8 +13,8 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Draws the pet screen as the phone would, so the bubbles-off state can be seen
- * without a device. Not an assertion about pixels; it writes a picture.
+ * Draws the pet screen as the phone would, so it can be seen without a device.
+ * Not an assertion about pixels; it writes a picture.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -38,16 +38,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun drawsTheBubblesOffScreen() {
-        draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "/tmp/bubbles-off.png")
-    }
-
-    @Test
-    fun drawsTheScreenAfterPressingBubbleSettings() {
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        // The first launch asks for notifications; that is not the press.
-        org.robolectric.Shadows.shadowOf(activity).nextStartedActivity
-        activity.findViewById<View>(R.id.bubble_settings).performClick()
-        draw(activity, "/tmp/bubble-settings-pressed.png")
+    fun drawsThePetScreen() {
+        draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "/tmp/pet-screen.png")
     }
 }
