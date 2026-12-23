@@ -29,7 +29,13 @@ import com.vanipy.munyuk.R
  * has bubbles switched off.
  */
 object PetNotification {
-    const val CHANNEL_ID = "pet"
+    /**
+     * A new id on purpose: channel settings are sticky, so the channel created
+     * before 0.1.6 keeps whatever "show as bubbles" state it was given, and an
+     * existing install would never pick up the bubble permission.
+     */
+    const val CHANNEL_ID = "pet-bubble"
+    const val LEGACY_CHANNEL_ID = "pet"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -46,7 +52,28 @@ object PetNotification {
             setAllowBubbles(true)
         }
         manager.createNotificationChannel(channel)
+        // Retire the pre-0.1.6 channel so the settings screen shows one Pet
+        // category, and so its sticky bubble state stops applying.
+        if (manager.getNotificationChannel(LEGACY_CHANNEL_ID) != null) {
+            manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        }
     }
+
+    /** What the system actually allows, not what the code asked for. */
+    fun channelAllowsBubbles(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java)
+            .getNotificationChannel(CHANNEL_ID)?.canBubble() ?: false
+
+    /** Both switches the phone has to have on for a bubble to appear. */
+    fun bubblesAllowed(context: Context): Boolean =
+        appAllowsBubbles(context) && channelAllowsBubbles(context)
+
+    fun appAllowsBubbles(context: Context): Boolean =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            true
+        } else {
+            context.getSystemService(NotificationManager::class.java).areBubblesAllowed()
+        }
 
     /** A long-lived sharing shortcut is what a bubble hangs from. */
     fun shortcut(context: Context): ShortcutInfoCompat =

@@ -41,6 +41,16 @@ object PetPoster {
             "posted to the shade"
         }
 
+        guard("bubbles allowed") {
+            check(PetNotification.appAllowsBubbles(context)) {
+                "bubbles are off for munyuk: turn them on in munyuk's notification settings"
+            }
+            check(PetNotification.channelAllowsBubbles(context)) {
+                "the Pet category has bubbles off in munyuk's notification settings"
+            }
+            "app and the Pet category both allow bubbles"
+        }
+
         guard("bubble") {
             val notification = PetNotification.build(context, PetLines.lineFor(currentLineIndex()))
             val metadata = androidx.core.app.NotificationCompat.getBubbleMetadata(notification)
@@ -60,7 +70,8 @@ object PetPoster {
                 0,
             )
             check(panel.exported) { "the panel activity is not exported, so the system cannot start it" }
-            "metadata, shortcut $shortcutId registered, panel startable"
+            val channelBubbles = PetNotification.channelAllowsBubbles(context)
+            "metadata, shortcut $shortcutId registered, panel startable, channel bubbles ${if (channelBubbles) "on" else "off"}"
         }
 
         guard("alarm") {

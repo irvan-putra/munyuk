@@ -25,10 +25,14 @@ class PetPosterTest {
         val steps = PetPoster.post(context)
 
         assertEquals(
-            listOf("permission", "channel", "shortcut", "notification", "bubble", "alarm"),
+            listOf("permission", "channel", "shortcut", "notification", "bubbles allowed", "bubble", "alarm"),
             steps.map { it.name },
         )
-        assertTrue(steps.all { it.ok })
+        // Robolectric reports bubbles as off, which is a real state on a phone too.
+        assertTrue(steps.filter { it.name != "bubbles allowed" }.all { it.ok })
+        val bubbles = steps.first { it.name == "bubbles allowed" }
+        assertEquals(false, bubbles.ok)
+        assertTrue(bubbles.detail.contains("notification settings"))
         assertNotNull(
             context.getSystemService(NotificationManager::class.java).activeNotifications
                 .firstOrNull { it.id == PetNotification.NOTIFICATION_ID },
@@ -66,7 +70,7 @@ class PetPosterTest {
         PetPoster.post(context)
         val steps = PetPoster.post(context)
 
-        assertEquals(6, steps.size)
-        assertEquals(6, PetDiagnostics.snapshot().size)
+        assertEquals(7, steps.size)
+        assertEquals(7, PetDiagnostics.snapshot().size)
     }
 }

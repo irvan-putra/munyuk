@@ -49,6 +49,24 @@ class MainActivity : Activity() {
             text = "Notification settings"
             setOnClickListener { openNotificationSettings() }
         }
+        val bubbleHint = TextView(this).apply {
+            id = R.id.bubble_hint
+            setTextColor(0xFFC98A4B.toInt())
+            textSize = 12f
+            gravity = Gravity.CENTER
+            text = "bubbles are off for munyuk, so the pet cannot float over your apps. Turn them on in munyuk's notification settings."
+        }
+        val bubbleSettings = Button(this).apply {
+            id = R.id.bubble_settings
+            text = "Bubble settings"
+            setOnClickListener { openBubbleSettings() }
+        }
+        val bubbleRow = LinearLayout(this).apply {
+            id = R.id.bubble_row
+            orientation = LinearLayout.VERTICAL
+            addView(bubbleHint)
+            addView(bubbleSettings)
+        }
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -59,6 +77,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 32)
             addView(status)
+            addView(bubbleRow)
             addView(controls)
             addView(label)
         }
@@ -76,7 +95,11 @@ class MainActivity : Activity() {
             is PetPackageResult.Invalid -> status.text = result.reason
         }
 
+        // Create the channel up front so the app's notification page shows the
+        // Pet category even before the first post.
+        PetNotification.ensureChannel(this)
         status.text = "not shown yet · ${describePermission()}"
+        refreshBubbleHint()
         if (!PetNotification.notificationsAllowed(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
         }
@@ -103,6 +126,42 @@ class MainActivity : Activity() {
         // Either answer runs the whole attempt, so the screen shows the real
         // outcome instead of a hand-written line.
         post()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshBubbleHint()
+    }
+
+    /** The line and its button exist only while bubbles are actually off. */
+    internal fun refreshBubbleHint(allowed: Boolean = PetNotification.bubblesAllowed(this)) {
+        findViewById<android.view.View>(R.id.bubble_row)?.visibility =
+            if (allowed) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
+    /** Straight to the Pet category's page, with two fallbacks. */
+    private fun openBubbleSettings() {
+        // The app-wide bubble switch lives on the app's notification page; the
+        // channel page is the fallback, then the app's own details page.
+        val steps = listOf(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, PetNotification.CHANNEL_ID),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+        )
+        for (intent in steps) {
+            // Try rather than pre-resolve: some phones answer resolveActivity
+            // with null for a settings page they would happily open.
+            try {
+                startActivity(intent)
+                return
+            } catch (error: android.content.ActivityNotFoundException) {
+                continue
+            }
+        }
+        status.text = "this phone has no settings page for munyuk"
     }
 
     private fun openNotificationSettings() {
