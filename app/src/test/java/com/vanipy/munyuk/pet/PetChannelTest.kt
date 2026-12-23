@@ -32,24 +32,41 @@ class PetChannelTest {
         // resets it for every channel an app creates, so a false there is the
         // system's default rather than a verdict on whether a bubble will appear.
         assertFalse(PetNotification.channelReport(context).contains("canBubble"))
+        assertEquals("channel ${PetNotification.CHANNEL_ID} exists", PetNotification.channelReport(context))
     }
 
     @Test
-    fun theOldCategoryIsNotTouched() {
-        // The phone's old pet category, with settings the user changed.
+    fun theCategorySaysWhatItIs() {
+        PetNotification.ensureChannel(context)
+
+        val channel = manager.getNotificationChannel(PetNotification.CHANNEL_ID)
+        assertEquals("Pet bubble", channel.name)
+        assertEquals("pet-bubble", PetNotification.CHANNEL_ID)
+    }
+
+    @Test
+    fun earlierCategoriesAreDeletedAndNothingElseIs() {
+        for (id in listOf("pet", "pet-bubble-v4", "pet-0.1.9")) {
+            manager.createNotificationChannel(
+                NotificationChannel(id, "Pet", NotificationManager.IMPORTANCE_LOW),
+            )
+        }
+        // A category of this app that no pet build made.
         manager.createNotificationChannel(
-            NotificationChannel("pet", "Pet", NotificationManager.IMPORTANCE_LOW).apply {
-                setAllowBubbles(false)
-            },
+            NotificationChannel("something-else", "Other", NotificationManager.IMPORTANCE_LOW),
         )
 
         PetNotification.ensureChannel(context)
 
-        val old = manager.getNotificationChannel("pet")
-        assertTrue("the old category still exists", old != null)
-        assertEquals("its importance is unchanged", NotificationManager.IMPORTANCE_LOW, old.importance)
-        assertFalse("its bubble setting is unchanged", old.canBubble())
-        assertNotEquals("the new category is a different id", "pet", PetNotification.CHANNEL_ID)
+        val left = manager.notificationChannels.map { it.id }.sorted()
+        assertEquals(listOf(PetNotification.CHANNEL_ID, "something-else"), left)
+        // A category that only looks like ours stays too.
+        manager.createNotificationChannel(
+            NotificationChannel("pet-quiet", "Quiet", NotificationManager.IMPORTANCE_LOW),
+        )
+        assertFalse(PetNotification.isEarlierChannel("pet-quiet"))
+        assertTrue(PetNotification.isEarlierChannel("pet-0.1.9"))
+        assertFalse(PetNotification.isEarlierChannel(PetNotification.CHANNEL_ID))
     }
 
     @Test

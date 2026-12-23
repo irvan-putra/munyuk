@@ -31,7 +31,7 @@ class PetNotificationTest {
 
         val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(PetNotification.CHANNEL_ID)
         assertNotNull(channel)
-        assertEquals("Pet", channel.name)
+        assertEquals("Pet bubble", channel.name)
     }
 
     @Test

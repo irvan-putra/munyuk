@@ -32,12 +32,17 @@ import com.vanipy.munyuk.R
  */
 object PetNotification {
     /**
-     * The category pet notifications use.
+     * The one category pet notifications post on.
      *
-     * A new id on purpose, so the old `pet` category and anything set in it are
-     * left exactly as they are. Nothing is migrated or deleted.
+     * Named for what it is rather than numbered: the phone's notification page
+     * then has a single entry called "Pet bubble". If a build ever has to replace
+     * it, it gets another clear name, not a number, and the categories earlier
+     * builds created are deleted when the new one is made.
      */
-    const val CHANNEL_ID = "pet-bubble-v4"
+    const val CHANNEL_ID = "pet-bubble"
+
+    /** The category name, the one entry the phone's notification page shows. */
+    const val CHANNEL_NAME = "Pet bubble"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -72,19 +77,40 @@ object PetNotification {
         }
 
     /**
-     * One channel, created once with bubbles asked for. The old pet channel is
-     * left exactly as it is, so nobody's settings there are migrated or lost.
+     * One channel, created once with bubbles asked for, and the categories earlier
+     * builds left behind removed.
      */
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "The pet's bubble and its lines"
                 setShowBadge(false)
                 setAllowBubbles(true)
             },
         )
+        deleteEarlierChannels(manager)
+    }
+
+    /**
+     * The categories earlier builds of this app created, and only those.
+     *
+     * `pet` and `pet-bubble-v4` are the ids earlier releases used, and one release
+     * used `pet-` with a version number. The current id is never in the list, and
+     * nothing outside this app's own pet categories is touched.
+     */
+    fun isEarlierChannel(id: String): Boolean {
+        if (id == CHANNEL_ID) return false
+        if (id == "pet" || id == "pet-bubble-v4") return true
+        return Regex("""pet-\d+\.\d+\.\d+""").matches(id)
+    }
+
+    private fun deleteEarlierChannels(manager: NotificationManager) {
+        manager.notificationChannels
+            .map { it.id }
+            .filter { isEarlierChannel(it) }
+            .forEach { manager.deleteNotificationChannel(it) }
     }
 
     /** A long-lived sharing shortcut is what a bubble hangs from. */
@@ -133,7 +159,6 @@ object PetNotification {
             PetThumbnail.render(context, sizePx, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)),
         )
         views.setTextViewText(R.id.pet_line, line)
-        views.setOnClickPendingIntent(R.id.pet_button, reactionPendingIntent(context))
         return views
     }
 
@@ -145,12 +170,12 @@ object PetNotification {
     )
 
     /**
-     * The plain notification: title, one line, and the conversation the bubble
-     * hangs from.
+     * The pet's picture and line in the app's own card, plus the conversation
+     * the bubble hangs from.
      *
-     * No custom content view, no picture and no action button, so a bubble that
-     * fails to appear cannot be blamed on the layout the app layers on top.
-     * [reaction] and [contentViews] stay for the build that puts them back.
+     * No action button: the plain notification floated and the rich one with the
+     * button did not, so the picture and the card are back without it, one at a
+     * time, to name which of them costs the bubble.
      */
     fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
@@ -178,6 +203,8 @@ object PetNotification {
             .addMessage(line, System.currentTimeMillis(), person)
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setCustomContentView(contentViews(context, R.layout.notification_pet, line, reaction, 56))
+            .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)

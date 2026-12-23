@@ -53,11 +53,11 @@
     <li>Idle animation: the six-frame breathing loop in row 0, played in an Android view and here.</li>
     <li>One built-in pet, drawn by <code>tools/make_spritesheet.py</code>.</li>
     <li>A signed release APK, with the launcher icon and its version strip from <code>tools/badge_icon.py</code>.</li>
-    <li>A notification posted as a conversation, with the pet's line.</li>
-    <li>The bubble route: the same notification carries a long-lived shortcut and bubble metadata, so the pet floats over other apps where the phone allows bubbles. Not yet confirmed on the phone.</li>
+    <li>A notification posted as a conversation, carrying the pet's picture and line in the app's own card.</li>
+    <li>The bubble route: the same notification carries a long-lived shortcut and bubble metadata, so the pet floats over other apps where the phone allows bubbles. Confirmed on the phone at 0.1.4 and again at 0.1.15 with a plain notification; 0.1.16 tests the picture and the card without the button.</li>
   </ul>
 
-  <p>0.1.15 is a test: the notification is the system's plain layout, with no picture and no Pet him button, so a bubble that does not appear cannot be blamed on what the app draws on top. The picture and the button come back with the result.</p>
+  <p>0.1.16 is a test: the picture and the app's own card are back on the notification without the Pet him button, because the plain notification floated and the rich one with the button did not. If it floats, the button comes back; if it does not, the card goes and the picture stays.</p>
 
   <h2 id="not-built">What is not built<a class="anchor" href="#not-built" aria-label="Link to this section">#</a></h2>
   <ul>

@@ -45,16 +45,4 @@
             android:textColor="#A89478" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/pet_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:textSize="13sp"
-        android:text="@string/pet_button" />
 </LinearLayout>
