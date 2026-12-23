@@ -1,0 +1,57 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Launcher icon must be the generator's output
+        run: |
+          python3 -m pip install -q pillow==12.3.0
+          python3 tools/badge_icon.py --check
+      - name: Keystore from the signing secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MUNYUK_SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/munyuk.jks"
+      - name: Build the signed release
+        env:
+          MUNYUK_KEYSTORE: ${{ runner.temp }}/munyuk.jks
+          MUNYUK_STORE_PASSWORD: ${{ secrets.MUNYUK_SIGNING_STORE_PASSWORD }}
+          MUNYUK_KEY_ALIAS: ${{ secrets.MUNYUK_SIGNING_KEY_ALIAS }}
+          MUNYUK_KEY_PASSWORD: ${{ secrets.MUNYUK_SIGNING_KEY_PASSWORD }}
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: The APK must be signed with munyuk's key
+        run: |
+          set -euo pipefail
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk \
+            | grep -qi "03a2ae2ff77a321363160503a33ca2846ab74d3d1e135d44ea0675eec8724c83" \
+            || { echo "the APK is not signed with munyuk's key"; exit 1; }
+      - name: Attach the APK to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/apk/release/app-release.apk "munyuk-$version-release.apk"
+          gh release upload "$GITHUB_REF_NAME" "munyuk-$version-release.apk" --clobber

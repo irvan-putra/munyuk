@@ -15,8 +15,19 @@ android {
         applicationId = "com.vanipy.munyuk"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
+    }
+
+    signingConfigs {
+        create("release") {
+            // The keystore is never in the repo: CI writes it from an Actions
+            // secret, and a local build points MUNYUK_KEYSTORE at it.
+            storeFile = file(System.getenv("MUNYUK_KEYSTORE") ?: "../keystore/munyuk.jks")
+            storePassword = System.getenv("MUNYUK_STORE_PASSWORD")
+            keyAlias = System.getenv("MUNYUK_KEY_ALIAS") ?: "munyuk"
+            keyPassword = System.getenv("MUNYUK_KEY_PASSWORD")
+        }
     }
 
     buildFeatures {
@@ -26,6 +37,10 @@ android {
     buildTypes {
         debug {
             enableUnitTestCoverage = true
+        }
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
         }
     }
 
