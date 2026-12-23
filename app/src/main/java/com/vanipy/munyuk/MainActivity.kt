@@ -9,8 +9,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.vanipy.munyuk.pet.PetLines
-import com.vanipy.munyuk.pet.PetNotification
+import com.vanipy.munyuk.pet.PetSchedule
 import com.vanipy.munyuk.pet.PetPackageReader
 import com.vanipy.munyuk.pet.PetPackageResult
 import com.vanipy.munyuk.pet.PetView
@@ -59,8 +58,8 @@ class MainActivity : Activity() {
     }
 
     private fun postBubble() {
-        val index = PetLines.indexAt(System.currentTimeMillis() / 60_000, PetBubbleActivity.UPDATE_MINUTES)
-        PetNotification.post(this, PetLines.lineFor(index))
+        PetSchedule.postCurrent(this)
+        PetSchedule.start(this)
     }
 
     private companion object {

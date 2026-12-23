@@ -70,7 +70,8 @@ jacoco {
 // view and activity need an instrumented run; that is an open roadmap item.
 val coveredClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
     include("com/vanipy/munyuk/pet/*.class")
-    exclude("**/PetView*", "**/PetNotification*")
+    // Robolectric-covered Android classes: the agent cannot see them on JDK 17.
+    exclude("**/PetView*", "**/PetNotification*", "**/PetSchedule*", "**/PetUpdateReceiver*")
 }
 
 val coveredExec = fileTree(layout.buildDirectory) {

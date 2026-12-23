@@ -27,6 +27,9 @@
             android:launchMode="singleTop"
             android:resizeableActivity="true"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <receiver
+            android:name=".pet.PetUpdateReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
