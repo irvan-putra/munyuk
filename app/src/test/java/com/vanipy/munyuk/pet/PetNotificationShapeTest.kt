@@ -19,13 +19,12 @@ class PetNotificationShapeTest {
     private val context: Application get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun theNotificationCarriesTheCardWithoutTheButton() {
+    fun theNotificationIsTheSystemOneWithTheButton() {
         val notification = PetNotification.build(context, "still here")
 
-        // The picture and the line in our own card, in both forms, and no button.
-        assertNotNull(notification.contentView)
-        assertNotNull(notification.bigContentView)
-        assertEquals(null, notification.actions)
+        // No custom content view of ours: the system draws this one.
+        assertEquals(1, notification.actions.size)
+        assertEquals("Pet him", notification.actions[0].title.toString())
         // What a bubble needs is still there.
         assertNotNull(
             NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),

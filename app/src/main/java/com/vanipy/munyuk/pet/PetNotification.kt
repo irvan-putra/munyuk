@@ -170,12 +170,11 @@ object PetNotification {
     )
 
     /**
-     * The pet's picture and line in the app's own card, plus the conversation
-     * the bubble hangs from.
+     * The system's own notification: title, one line, and the Pet him button.
      *
-     * No action button: the plain notification floated and the rich one with the
-     * button did not, so the picture and the card are back without it, one at a
-     * time, to name which of them costs the bubble.
+     * No custom content view: the plain notification floated where the app's own
+     * card did not, so the card is out and the button is back, one at a time, to
+     * name which of the two the phone will accept with a bubble.
      */
     fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
@@ -203,8 +202,6 @@ object PetNotification {
             .addMessage(line, System.currentTimeMillis(), person)
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setCustomContentView(contentViews(context, R.layout.notification_pet, line, reaction, 56))
-            .setCustomBigContentView(contentViews(context, R.layout.notification_pet_expanded, line, reaction, 82))
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
@@ -212,6 +209,11 @@ object PetNotification {
             .addPerson(person)
             .setShortcutId(SHORTCUT_ID)
             .setBubbleMetadata(bubble)
+            .addAction(
+                R.drawable.ic_notification,
+                context.getString(R.string.pet_button),
+                reactionPendingIntent(context),
+            )
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setOnlyAlertOnce(true)
             .setShowWhen(true)
