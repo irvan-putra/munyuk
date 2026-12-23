@@ -6,6 +6,8 @@ munyuk reads pet packages in the classic [OpenPets](https://github.com/OpenPetsH
 
 Site: https://vanipy.com/munyuk/
 
+Debug APK: [munyuk-0.1.0-debug.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.0/munyuk-0.1.0-debug.apk). It is a debug build, built by CI, and it has not been run on a phone yet.
+
 ## What works
 
 - Reads a pet package: `pet.json` plus the atlas grid, with a reason when a package is rejected.
