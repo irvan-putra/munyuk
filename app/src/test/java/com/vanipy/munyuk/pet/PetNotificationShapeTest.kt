@@ -25,6 +25,7 @@ class PetNotificationShapeTest {
         // No custom content view of ours: the system draws this one.
         assertEquals(1, notification.actions.size)
         assertEquals("Pet him", notification.actions[0].title.toString())
+        assertNotNull("the pet's picture is the large icon", notification.getLargeIcon())
         // What a bubble needs is still there.
         assertNotNull(
             NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),

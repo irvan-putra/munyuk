@@ -170,11 +170,12 @@ object PetNotification {
     )
 
     /**
-     * The system's own notification: title, one line, and the Pet him button.
+     * The system's own notification: the pet's picture as the large icon, the
+     * title, one line, and the Pet him button.
      *
      * No custom content view: the plain notification floated where the app's own
-     * card did not, so the card is out and the button is back, one at a time, to
-     * name which of the two the phone will accept with a bubble.
+     * card did not, and the action button was never the cost. The large icon is
+     * the system's own slot, so it is the last piece that might be bubble-safe.
      */
     fun build(context: Context, line: String, reaction: Boolean = false): Notification {
         ensureChannel(context)
@@ -203,6 +204,9 @@ object PetNotification {
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            // The launcher icon carries the version strip and is small here; the
+            // large icon is the pet alone, full height.
+            .setLargeIcon(PetThumbnail.render(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)
