@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -58,8 +59,13 @@ class MainActivity : Activity() {
     }
 
     private fun postBubble() {
-        PetSchedule.postCurrent(this)
-        PetSchedule.start(this)
+        try {
+            PetSchedule.postCurrent(this)
+            PetSchedule.start(this)
+        } catch (error: RuntimeException) {
+            // The bubble is a bonus: if the platform refuses it, the pet still draws.
+            Log.e("munyuk", "the bubble could not be posted", error)
+        }
     }
 
     private companion object {

@@ -39,14 +39,17 @@ object PetNotification {
     }
 
     /** A long-lived sharing shortcut is what a bubble hangs from. */
-    fun pushShortcut(context: Context) {
-        val shortcut = ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
+    fun shortcut(context: Context): ShortcutInfoCompat =
+        ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
             .setShortLabel(context.getString(R.string.pet_shortcut_label))
+            .setIcon(IconCompat.createWithResource(context, R.drawable.ic_notification))
             .setLongLived(true)
             .setPerson(Person.Builder().setName(context.getString(R.string.pet_shortcut_label)).setImportant(true).build())
             .setIntent(Intent(context, PetBubbleActivity::class.java).setAction(Intent.ACTION_VIEW))
             .build()
-        ShortcutManagerCompat.pushDynamicShortcut(context, shortcut)
+
+    fun pushShortcut(context: Context) {
+        ShortcutManagerCompat.pushDynamicShortcut(context, shortcut(context))
     }
 
     fun build(context: Context, line: String): Notification {

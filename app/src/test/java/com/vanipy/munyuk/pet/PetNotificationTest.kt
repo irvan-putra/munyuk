@@ -34,11 +34,14 @@ class PetNotificationTest {
     fun pushesALongLivedShortcutForTheBubble() {
         PetNotification.pushShortcut(context)
 
-        val shortcut = ShortcutManagerCompat.getDynamicShortcuts(context)
+        val pushed = ShortcutManagerCompat.getDynamicShortcuts(context)
             .firstOrNull { it.id == PetNotification.SHORTCUT_ID }
-        assertNotNull(shortcut)
-        assertEquals("munyuk", shortcut!!.shortLabel.toString())
-        assertEquals(Intent.ACTION_VIEW, shortcut.intent.action)
+        assertNotNull(pushed)
+        assertEquals("munyuk", pushed!!.shortLabel.toString())
+        assertEquals(Intent.ACTION_VIEW, pushed.intent.action)
+
+        // A dynamic shortcut without an icon is refused on a device.
+        assertNotNull(PetNotification.shortcut(context).icon)
     }
 
     @Test

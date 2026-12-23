@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".MunyukApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_launcher"
         android:label="munyuk"
@@ -27,6 +28,12 @@
             android:launchMode="singleTop"
             android:resizeableActivity="true"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
+            android:name=".CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <receiver
             android:name=".pet.PetUpdateReceiver"
             android:exported="false" />
