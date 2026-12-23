@@ -24,7 +24,10 @@ class PetPosterTest {
 
         val steps = PetPoster.post(context)
 
-        assertEquals(listOf("permission", "channel", "shortcut", "notification", "alarm"), steps.map { it.name })
+        assertEquals(
+            listOf("permission", "channel", "shortcut", "notification", "bubble", "alarm"),
+            steps.map { it.name },
+        )
         assertTrue(steps.all { it.ok })
         assertNotNull(
             context.getSystemService(NotificationManager::class.java).activeNotifications
@@ -49,11 +52,21 @@ class PetPosterTest {
     }
 
     @Test
+    fun theBubbleLineChecksTheShortcutAndThePanel() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+        val bubble = PetPoster.post(context).first { it.name == "bubble" }
+
+        assertTrue(bubble.ok)
+        assertTrue(bubble.detail.contains("shortcut"))
+    }
+
+    @Test
     fun everyAttemptReplacesTheLastReport() {
         PetPoster.post(context)
         val steps = PetPoster.post(context)
 
-        assertEquals(5, steps.size)
-        assertEquals(5, PetDiagnostics.snapshot().size)
+        assertEquals(6, steps.size)
+        assertEquals(6, PetDiagnostics.snapshot().size)
     }
 }

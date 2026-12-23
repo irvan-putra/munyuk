@@ -41,6 +41,28 @@ object PetPoster {
             "posted to the shade"
         }
 
+        guard("bubble") {
+            val notification = PetNotification.build(context, PetLines.lineFor(currentLineIndex()))
+            val metadata = androidx.core.app.NotificationCompat.getBubbleMetadata(notification)
+                ?: throw IllegalStateException("the notification carries no bubble metadata")
+            check(metadata.intent != null) { "the bubble has no intent to open" }
+            val shortcutId = androidx.core.app.NotificationCompat.getShortcutId(notification)
+            check(shortcutId == PetNotification.SHORTCUT_ID) { "the notification names no bubble shortcut" }
+            val registered = androidx.core.content.pm.ShortcutManagerCompat.getDynamicShortcuts(context)
+                .any { it.id == PetNotification.SHORTCUT_ID }
+            check(registered) { "the launcher has no shortcut ${PetNotification.SHORTCUT_ID}" }
+            val target = PetNotification.shortcut(context).intent
+            check(context.packageManager.resolveActivity(target, 0) != null) {
+                "the shortcut points at an activity that cannot be started"
+            }
+            val panel = context.packageManager.getActivityInfo(
+                android.content.ComponentName(context, PetBubbleActivity::class.java),
+                0,
+            )
+            check(panel.exported) { "the panel activity is not exported, so the system cannot start it" }
+            "metadata, shortcut $shortcutId registered, panel startable"
+        }
+
         guard("alarm") {
             PetSchedule.start(context)
             "line updates every ${PetBubbleActivity.UPDATE_MINUTES} minutes"

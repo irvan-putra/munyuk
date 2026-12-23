@@ -14,6 +14,7 @@ import androidx.core.app.Person
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.vanipy.munyuk.MainActivity
 import com.vanipy.munyuk.PetBubbleActivity
 import com.vanipy.munyuk.R
 
@@ -42,6 +43,7 @@ object PetNotification {
         val channel = NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "The pet's bubble and its lines"
             setShowBadge(false)
+            setAllowBubbles(true)
         }
         manager.createNotificationChannel(channel)
     }
@@ -54,7 +56,9 @@ object PetNotification {
             .setIcon(IconCompat.createWithResource(context, R.drawable.ic_notification))
             .setLongLived(true)
             .setPerson(person(context))
-            .setIntent(Intent(context, PetBubbleActivity::class.java).setAction(Intent.ACTION_VIEW))
+            // A shortcut must point at an activity the launcher can start; the
+            // bubble's own intent (below) is what opens the panel.
+            .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW))
             .build()
 
     fun person(context: Context): Person = Person.Builder()
@@ -111,6 +115,7 @@ object PetNotification {
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)
+            .addPerson(person)
             .setShortcutId(SHORTCUT_ID)
             .setBubbleMetadata(bubble)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
