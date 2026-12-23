@@ -160,7 +160,7 @@ class MainActivity : Activity() {
         // when that is the missing half the app says it is handling it.
         bubbleHint.text = when {
             PetNotification.appAllowsBubbles(this) && !PetNotification.channelAllowsBubbles(this) ->
-                "munyuk is moving its notification to a bubble-capable category. Nothing to switch on here."
+                "Android is not allowing munyuk's bubble category, and the app cannot change that. The diagnostics below say what it reports."
             else ->
                 "bubbles are off for munyuk, so the pet cannot float over your apps. Turn on Bubbles (All) on munyuk's notification page."
         }

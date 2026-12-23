@@ -47,6 +47,9 @@ object PetNotification {
 
     /** Created only when the phone will not let the existing category allow bubbles. */
     const val FALLBACK_CHANNEL_ID = "pet-bubbles"
+
+    /** An id that has never existed on any install, so its creation is a clean test. */
+    const val PROBE_CHANNEL_ID = "pet-bubble-v3"
     const val NOTIFICATION_ID = 1
     const val SHORTCUT_ID = "pet-bubble"
 
@@ -57,7 +60,13 @@ object PetNotification {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    /** Whether [PROBE_CHANNEL_ID] had to be created during this run. */
+    @Volatile
+    var probeCreatedThisRun: Boolean = false
+        private set
+
     fun ensureChannel(context: Context) {
+        probeCreatedThisRun = false
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -72,6 +81,19 @@ object PetNotification {
         // one of the fields a user locks, so an existing channel can pick it up
         // without the id being deleted and recreated.
         manager.createNotificationChannel(channel)
+
+        // A brand-new id, created once with bubbles asked for, so the app can read
+        // back what Android actually grants instead of arguing about sticky state.
+        if (manager.getNotificationChannel(PROBE_CHANNEL_ID) == null) {
+            probeCreatedThisRun = true
+            manager.createNotificationChannel(
+                NotificationChannel(PROBE_CHANNEL_ID, "Pet", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "The pet's bubble and its lines"
+                    setShowBadge(false)
+                    setAllowBubbles(true)
+                },
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !channelAllowsBubbles(context, CHANNEL_ID)) {
             // The phone kept the old state. One new id, created with bubbles
             // allowed from the start, is the only route left; the existing
@@ -94,17 +116,19 @@ object PetNotification {
             .getNotificationChannel(channelId)?.canBubble() ?: false
 
     /**
-     * The category the notification posts on, chosen by capability every time:
-     * the original one if it can bubble, the fallback if that one can, and
-     * otherwise the fallback anyway, because it is the one created asking for
-     * bubbles. The app never posts on a category it knows cannot bubble while a
-     * better one exists.
+     * The category the notification posts on: the new one, unconditionally, so
+     * the diagnostics describe one channel and its real read-back rather than a
+     * preference order. The old pet and pet-bubbles channels are left alone.
      */
-    fun activeChannelId(context: Context): String {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID)?.canBubble() == true) return CHANNEL_ID
-        if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID)?.canBubble() == true) return FALLBACK_CHANNEL_ID
-        return if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID) != null) FALLBACK_CHANNEL_ID else CHANNEL_ID
+    fun activeChannelId(context: Context): String = PROBE_CHANNEL_ID
+
+    /** What Android says about the category the notification posts on. */
+    fun channelReport(context: Context): String {
+        val id = activeChannelId(context)
+        val channel = context.getSystemService(NotificationManager::class.java).getNotificationChannel(id)
+        val canBubble = channel?.canBubble() ?: false
+        val created = if (id == PROBE_CHANNEL_ID) probeCreatedThisRun else false
+        return "channel $id (created this run: ${if (created) "yes" else "no"}) canBubble=$canBubble"
     }
 
     /** Both switches the phone has to have on for a bubble to appear. */

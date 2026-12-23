@@ -24,7 +24,7 @@ object PetPoster {
 
         guard("channel") {
             PetNotification.ensureChannel(context)
-            "channel ${PetNotification.CHANNEL_ID} ready"
+            PetNotification.channelReport(context)
         }
 
         guard("shortcut") {
@@ -47,8 +47,7 @@ object PetPoster {
             }
             val chosen = PetNotification.activeChannelId(context)
             val chosenBubbles = PetNotification.channelAllowsBubbles(context, chosen)
-            val primaryBubbles = PetNotification.channelAllowsBubbles(context, PetNotification.CHANNEL_ID)
-            "app allows bubbles; category $chosen ${if (chosenBubbles) "allows" else "reports not allowing"} them (pet ${if (primaryBubbles) "allows" else "reports not allowing"})"
+            "app allows bubbles; ${PetNotification.channelReport(context)}${if (chosenBubbles) "" else " - Android will not bubble this category"}"
         }
 
         guard("bubble ready") {
