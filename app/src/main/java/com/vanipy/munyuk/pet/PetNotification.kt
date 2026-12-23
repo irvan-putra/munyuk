@@ -49,6 +49,13 @@ object PetNotification {
     /** Notification large icon size: larger than any density's slot, so scaling is down only. */
     const val LARGE_ICON_PX = 256
 
+    /** The avatar's own size: 48dp at the common densities, so the slot never upscales it. */
+    const val AVATAR_DP = 48
+
+    /** The avatar bitmap's pixel size at this device's density. */
+    fun avatarPx(context: Context): Int =
+        (AVATAR_DP * context.resources.displayMetrics.density).toInt().coerceAtLeast(AVATAR_DP)
+
     fun notificationsAllowed(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -126,9 +133,26 @@ object PetNotification {
             .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW))
             .build()
 
+    /**
+     * The pet's face as an avatar, in colour.
+     *
+     * A MessagingStyle notification draws the sender's avatar on the left of the
+     * row. Without one the platform falls back to the monochrome small icon in a
+     * circle, which is not a picture of anything.
+     */
+    fun avatar(context: Context): IconCompat =
+        IconCompat.createWithBitmap(
+            PetThumbnail.renderFace(
+                context,
+                avatarPx(context),
+                PetThumbnail.cellFor(System.currentTimeMillis(), reaction = false),
+            ),
+        )
+
     fun person(context: Context): Person = Person.Builder()
         .setName(context.getString(R.string.pet_shortcut_label))
         .setKey(SHORTCUT_ID)
+        .setIcon(avatar(context))
         .setImportant(true)
         .build()
 
@@ -209,7 +233,11 @@ object PetNotification {
             .setSmallIcon(R.drawable.ic_notification_small)
             // The launcher icon carries the version strip and is small here; the
             // large icon is the pet alone, full height.
-            .setLargeIcon(PetThumbnail.render(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)))
+            // The face, not the full frame: the template draws this in a circle,
+            // and a frame that is mostly transparent reads as an empty circle.
+            .setLargeIcon(
+                PetThumbnail.renderFace(context, LARGE_ICON_PX, PetThumbnail.cellFor(System.currentTimeMillis(), reaction)),
+            )
             .setContentTitle(context.getString(R.string.pet_notification_title))
             .setContentText(line)
             .setStyle(conversation)
