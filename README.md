@@ -6,7 +6,7 @@ munyuk reads pet packages in the classic [OpenPets](https://github.com/OpenPetsH
 
 Site: https://vanipy.com/munyuk/
 
-APK: [munyuk-v0.1.2.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.2/munyuk-v0.1.2.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It has not been run on a phone yet.
+APK: [munyuk-v0.1.3.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.3/munyuk-v0.1.3.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It has not been run on a phone yet.
 
 ## What works
 
