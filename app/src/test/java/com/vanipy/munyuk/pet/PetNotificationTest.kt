@@ -64,6 +64,13 @@ class PetNotificationTest {
     }
 
     @Test
+    fun theBubbleIntentIsMutable() {
+        // The platform refuses a bubble whose pending intent is immutable.
+        assertTrue(PetNotification.bubbleIntentFlags() and android.app.PendingIntent.FLAG_MUTABLE != 0)
+        assertTrue(PetNotification.bubbleIntentFlags() and android.app.PendingIntent.FLAG_UPDATE_CURRENT != 0)
+    }
+
+    @Test
     fun theBubbleOpensThePanelActivity() {
         val bubble = NotificationCompat.getBubbleMetadata(PetNotification.build(context, "rest is allowed"))
 

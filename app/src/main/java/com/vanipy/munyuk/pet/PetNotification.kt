@@ -63,6 +63,15 @@ object PetNotification {
         .setImportant(true)
         .build()
 
+    /**
+     * Bubbles are stricter than ordinary notifications: the platform refuses a
+     * bubble whose pending intent is immutable ("pending intents attached to
+     * bubbles must be mutable"), so this one is mutable on API 31 and later.
+     */
+    fun bubbleIntentFlags(): Int =
+        PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+
     /** Pushing can be rate-limited or refused; the caller reports it rather than hiding it. */
     fun pushShortcut(context: Context): Boolean =
         try {
@@ -80,7 +89,7 @@ object PetNotification {
             context,
             0,
             Intent(context, PetBubbleActivity::class.java).setAction(Intent.ACTION_VIEW),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            bubbleIntentFlags(),
         )
 
         val bubble = NotificationCompat.BubbleMetadata.Builder(
