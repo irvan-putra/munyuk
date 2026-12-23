@@ -22,9 +22,13 @@ class PetNotificationShapeTest {
     fun theNotificationCarriesItsOwnLayouts() {
         val notification = PetNotification.build(context, "still here")
 
-        // Custom content: the picture, the line and the button, not a stock row.
+        // Custom content: the picture, the line and the button, in both forms.
         assertNotNull(notification.contentView)
         assertNotNull(notification.bigContentView)
+        assertNotNull(
+            NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),
+        )
+        assertNotNull(NotificationCompat.getBubbleMetadata(notification))
     }
 
     @Test

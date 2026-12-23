@@ -24,7 +24,7 @@ object PetPoster {
 
         guard("channel") {
             PetNotification.ensureChannel(context)
-            PetNotification.channelReport(context)
+            "channel ${PetNotification.CHANNEL_ID} ready"
         }
 
         guard("shortcut") {
@@ -45,9 +45,7 @@ object PetPoster {
             check(PetNotification.appAllowsBubbles(context)) {
                 "bubbles are off for munyuk: turn on Bubbles (All) on munyuk's notification page"
             }
-            val chosen = PetNotification.activeChannelId(context)
-            val chosenBubbles = PetNotification.channelAllowsBubbles(context, chosen)
-            "app allows bubbles; ${PetNotification.channelReport(context)}${if (chosenBubbles) "" else " - Android will not bubble this category"}"
+            "app allows bubbles; channel ${if (PetNotification.channelAllowsBubbles(context)) "allows" else "reports not allowing"} bubbles"
         }
 
         guard("bubble ready") {
@@ -69,7 +67,7 @@ object PetPoster {
                 0,
             )
             check(panel.exported) { "the panel activity is not exported, so the system cannot start it" }
-            val channelBubbles = PetNotification.channelAllowsBubbles(context, PetNotification.activeChannelId(context))
+            val channelBubbles = PetNotification.channelAllowsBubbles(context)
             val panelIntent = metadata.intent
             check(panelIntent != null) { "the bubble has no panel intent" }
             "posted notification is bubble-ready: metadata, shortcut $shortcutId registered, panel startable, channel bubbles ${if (channelBubbles) "on" else "off"}"
