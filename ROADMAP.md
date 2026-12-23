@@ -8,7 +8,9 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - Idle loop from row 0 and the walk from row 1, played in an Android view.
 - One built-in pet, drawn by `tools/make_spritesheet.py`.
 - Browser preview of the same package on the site.
-- CI builds the debug APK, runs the JVM tests, and gates coverage at 100% for the renderer's plain-Kotlin classes.
+- CI builds the APK, runs the JVM tests, and gates coverage at 100% for the renderer's plain-Kotlin classes.
+- Signed release builds: munyuk's own key in Actions secrets, a cold copy in cadang, the certificate fingerprint in [SIGNING.md](SIGNING.md).
+- Launcher icon from `tools/badge_icon.py`: one picture, the version as a full-width strip, one variant.
 
 ## Open
 
@@ -18,7 +20,6 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - Remote line to the desktop pet — [#4](https://github.com/irvan-putra/munyuk/issues/4)
 - Reactions and the rest of the classic rows — [#5](https://github.com/irvan-putra/munyuk/issues/5)
 - Full check standard: lint, format, Android-class coverage, duplication, page checks — [#6](https://github.com/irvan-putra/munyuk/issues/6)
-- App icon with the version strip, and a signed release build — [#7](https://github.com/irvan-putra/munyuk/issues/7)
 - Import a pet package from storage — [#8](https://github.com/irvan-putra/munyuk/issues/8)
 
 ## Ruled out
