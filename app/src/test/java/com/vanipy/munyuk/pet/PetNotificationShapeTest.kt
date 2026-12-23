@@ -26,6 +26,10 @@ class PetNotificationShapeTest {
         assertEquals(1, notification.actions.size)
         assertEquals("Pet him", notification.actions[0].title.toString())
         assertNotNull("the pet's picture is the large icon", notification.getLargeIcon())
+        // The card is in the expanded form only; the collapsed row the bubble
+        // hangs from stays the system's own.
+        assertEquals(null, notification.contentView)
+        assertNotNull(notification.bigContentView)
         // What a bubble needs is still there.
         assertNotNull(
             NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification),

@@ -6,9 +6,9 @@ munyuk reads pet packages in the classic [OpenPets](https://github.com/OpenPetsH
 
 Site: https://vanipy.com/munyuk/
 
-APK: [munyuk-v0.1.19.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.19/munyuk-v0.1.19.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It is installed on Irvan's phone, and the app's own screen reports what that phone allows.
+APK: [munyuk-v0.1.20.apk](https://github.com/irvan-putra/munyuk/releases/download/v0.1.20/munyuk-v0.1.20.apk), signed with munyuk's own key ([SIGNING.md](SIGNING.md)). It is installed on Irvan's phone, and the app's own screen reports what that phone allows.
 
-The picture in the shade is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar; it does not grow into an image. A big picture there would cost the bubble: `BigPictureStyle` and `MessagingStyle` are exclusive, and `MessagingStyle` with a `Person` is what makes a notification bubble at all. So the bubble opens onto a card with the pet, its line and Pet him instead.
+The picture in the shade is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar; it does not grow into an image. A big picture there would cost the bubble: `BigPictureStyle` and `MessagingStyle` are exclusive, and `MessagingStyle` with a `Person` is what makes a notification bubble at all. So the expanded form of the notification carries the app's own card, picture and line, and the collapsed row the bubble hangs from stays the system's.
 
 ## What works
 

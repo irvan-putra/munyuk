@@ -57,7 +57,7 @@
     <li>The bubble route: the same notification carries a long-lived shortcut and bubble metadata, so the pet floats over other apps where the phone allows bubbles, and tapping it opens a card with the pet, its line and Pet him. Confirmed on the phone at 0.1.4, at 0.1.15 with the plain notification and at 0.1.17 with Pet him on it; the app's own card on the notification stopped it at 0.1.16, which is why the picture is the large icon.</li>
   </ul>
 
-  <p>The pet's picture is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar. A big picture there would cost the bubble: <code>BigPictureStyle</code> and <code>MessagingStyle</code> are exclusive, and <code>MessagingStyle</code> is what makes a notification bubble. So the bubble opens onto a card with the pet, its line and Pet him instead.</p>
+  <p>The pet's picture is the notification's large icon, which Android draws small, in the slot it uses for a conversation's avatar. A big picture there would cost the bubble: <code>BigPictureStyle</code> and <code>MessagingStyle</code> are exclusive, and <code>MessagingStyle</code> is what makes a notification bubble. So the expanded form of the notification carries the app's own card, and the bubble opens onto a card with the pet, its line and Pet him.</p>
 
   <h2 id="not-built">What is not built<a class="anchor" href="#not-built" aria-label="Link to this section">#</a></h2>
   <ul>
