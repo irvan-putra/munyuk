@@ -15,8 +15,8 @@ android {
         applicationId = "com.vanipy.munyuk"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.1.2"
+        versionCode = 4
+        versionName = "0.1.3"
     }
 
     signingConfigs {
@@ -71,7 +71,7 @@ jacoco {
 val coveredClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
     include("com/vanipy/munyuk/pet/*.class")
     // Robolectric-covered Android classes: the agent cannot see them on JDK 17.
-    exclude("**/PetView*", "**/PetNotification*", "**/PetSchedule*", "**/PetUpdateReceiver*")
+    exclude("**/PetView*", "**/PetNotification*", "**/PetSchedule*", "**/PetUpdateReceiver*", "**/PetPoster*")
 }
 
 val coveredExec = fileTree(layout.buildDirectory) {

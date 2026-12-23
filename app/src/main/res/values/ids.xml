@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="show_pet" type="id" />
+    <item name="pet_status" type="id" />
+</resources>

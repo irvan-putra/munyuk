@@ -18,8 +18,7 @@ object PetSchedule {
     const val EVERY_MILLIS = PetBubbleActivity.UPDATE_MINUTES * 60_000L
 
     fun start(context: Context) {
-        val manager = context.getSystemService(AlarmManager::class.java)
-        manager.setInexactRepeating(
+        context.getSystemService(AlarmManager::class.java).setInexactRepeating(
             AlarmManager.ELAPSED_REALTIME,
             EVERY_MILLIS,
             EVERY_MILLIS,
@@ -40,8 +39,7 @@ object PetSchedule {
 
     /** Picks the line the clock says is current and posts it. */
     fun postCurrent(context: Context) {
-        val index = PetLines.indexAt(System.currentTimeMillis() / 60_000, PetBubbleActivity.UPDATE_MINUTES)
-        PetNotification.post(context, PetLines.lineFor(index))
+        PetNotification.post(context, PetLines.lineFor(PetPoster.currentLineIndex()))
     }
 }
 
