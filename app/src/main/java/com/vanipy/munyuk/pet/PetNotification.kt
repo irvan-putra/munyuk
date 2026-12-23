@@ -93,12 +93,18 @@ object PetNotification {
         context.getSystemService(NotificationManager::class.java)
             .getNotificationChannel(channelId)?.canBubble() ?: false
 
-    /** The category the notification posts on: the original one unless only the fallback can bubble. */
+    /**
+     * The category the notification posts on, chosen by capability every time:
+     * the original one if it can bubble, the fallback if that one can, and
+     * otherwise the fallback anyway, because it is the one created asking for
+     * bubbles. The app never posts on a category it knows cannot bubble while a
+     * better one exists.
+     */
     fun activeChannelId(context: Context): String {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID)?.canBubble() == true) return CHANNEL_ID
         if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID)?.canBubble() == true) return FALLBACK_CHANNEL_ID
-        return CHANNEL_ID
+        return if (manager.getNotificationChannel(FALLBACK_CHANNEL_ID) != null) FALLBACK_CHANNEL_ID else CHANNEL_ID
     }
 
     /** Both switches the phone has to have on for a bubble to appear. */

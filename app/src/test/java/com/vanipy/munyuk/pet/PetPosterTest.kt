@@ -32,7 +32,7 @@ class PetPosterTest {
         assertTrue(steps.filter { it.name != "bubbles allowed" }.all { it.ok })
         val bubbles = steps.first { it.name == "bubbles allowed" }
         assertEquals(false, bubbles.ok)
-        assertTrue(bubbles.detail.contains("notification settings"))
+        assertTrue(bubbles.detail.contains("notification page"))
         assertNotNull(
             context.getSystemService(NotificationManager::class.java).activeNotifications
                 .firstOrNull { it.id == PetNotification.NOTIFICATION_ID },
