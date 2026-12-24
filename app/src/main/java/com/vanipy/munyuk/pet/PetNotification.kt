@@ -170,7 +170,10 @@ object PetNotification {
         .setName(context.getString(R.string.pet_shortcut_label))
         .setKey(SHORTCUT_ID)
         .setIcon(avatar(context))
-        .setImportant(true)
+        // Deliberately not setImportant(true): that marks the conversation as a
+        // priority one, which the phone draws as a ring around the row's badge.
+        // The bubble hangs from the person, the shortcut and the metadata, so it
+        // survives without the flag.
         .build()
 
     /**
