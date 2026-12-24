@@ -41,12 +41,12 @@ object PetThumbnail {
     }
 
     /**
-     * The pet's face alone, for the notification's avatar and large icon.
+     * The pet's face alone, filling the square edge to edge.
      *
-     * A full frame is mostly body and tail; in a round avatar slot that reads as
-     * an empty circle with a small shape in it. This finds the frame's drawn area,
-     * takes the head off the top of it and centres it, so the face fills the slot
-     * whatever the artwork does inside its frame.
+     * A full frame is mostly body and tail, and a face cropped with margins shows
+     * up in a round notification slot as a small picture with a ring of background
+     * around it. So this finds the head's own drawn pixels and scales exactly that
+     * to the square: the picture touches all four edges, like an app icon does.
      */
     fun renderFace(context: Context, sizePx: Int, cell: Int): Bitmap {
         val atlas = context.assets.open(ASSET_ATLAS).use { BitmapFactory.decodeStream(it) }
@@ -56,41 +56,43 @@ object PetThumbnail {
         val frameTop = row * Atlas.FRAME_HEIGHT
         val drawn = drawnBox(atlas, frameLeft, frameTop)
 
-        val headWidth = (drawn.width() * FACE_WIDTH / 100).coerceAtMost(Atlas.FRAME_WIDTH)
-        val centreX = drawn.centerX()
-        val left = (centreX - headWidth / 2).coerceIn(frameLeft, frameLeft + Atlas.FRAME_WIDTH - headWidth)
-        val top = drawn.top
-        val bottom = (drawn.top + drawn.height() * FACE_HEIGHT / 100)
-            .coerceAtMost(frameTop + Atlas.FRAME_HEIGHT)
-        val source = Rect(left, top, left + headWidth, bottom)
+        // The head is the top of the drawn area; take its own pixels, not the band.
+        val headBandBottom = (drawn.top + drawn.height() * FACE_HEIGHT / 100)
+            .coerceAtMost(drawn.bottom)
+        val head = drawnBox(atlas, drawn.left, drawn.top, drawn.right, headBandBottom)
 
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val scale = minOf(
-            sizePx.toFloat() / source.width(),
-            sizePx.toFloat() / source.height(),
-        )
-        val drawnWidth = (source.width() * scale).toInt()
-        val drawnHeight = (source.height() * scale).toInt()
-        val x = (sizePx - drawnWidth) / 2
-        val y = (sizePx - drawnHeight) / 2
+        // Fill, not fit: the longer side decides the scale and the overflow is
+        // cropped, so no transparent band survives.
+        val scale = maxOf(sizePx.toFloat() / head.width(), sizePx.toFloat() / head.height())
+        val drawnWidth = (head.width() * scale).toInt()
+        val drawnHeight = (head.height() * scale).toInt()
+        val left = (sizePx - drawnWidth) / 2
+        val top = (sizePx - drawnHeight) / 2
         canvas.drawBitmap(
             atlas,
-            source,
-            Rect(x, y, x + drawnWidth, y + drawnHeight),
+            head,
+            Rect(left, top, left + drawnWidth, top + drawnHeight),
             Paint(Paint.FILTER_BITMAP_FLAG),
         )
         return bitmap
     }
 
-    /** The part of one frame that is not transparent, in atlas coordinates. */
-    private fun drawnBox(atlas: Bitmap, frameLeft: Int, frameTop: Int): Rect {
-        var left = frameLeft + Atlas.FRAME_WIDTH
-        var top = frameTop + Atlas.FRAME_HEIGHT
-        var right = frameLeft
-        var bottom = frameTop
-        for (y in frameTop until frameTop + Atlas.FRAME_HEIGHT) {
-            for (x in frameLeft until frameLeft + Atlas.FRAME_WIDTH) {
+    /** The part of a region that is not transparent, in atlas coordinates. */
+    private fun drawnBox(
+        atlas: Bitmap,
+        fromX: Int,
+        fromY: Int,
+        toX: Int = fromX + Atlas.FRAME_WIDTH,
+        toY: Int = fromY + Atlas.FRAME_HEIGHT,
+    ): Rect {
+        var left = toX
+        var top = toY
+        var right = fromX
+        var bottom = fromY
+        for (y in fromY until toY) {
+            for (x in fromX until toX) {
                 if (Color.alpha(atlas.getPixel(x, y)) != 0) {
                     if (x < left) left = x
                     if (y < top) top = y
@@ -99,12 +101,11 @@ object PetThumbnail {
                 }
             }
         }
-        if (right < left || bottom < top) return Rect(frameLeft, frameTop, frameLeft + Atlas.FRAME_WIDTH, frameTop + Atlas.FRAME_HEIGHT)
+        if (right < left || bottom < top) return Rect(fromX, fromY, toX, toY)
         return Rect(left, top, right + 1, bottom + 1)
     }
 
-    /** How much of the drawn area the head takes, as a percentage. */
-    const val FACE_WIDTH = 84
+    /** How much of the drawn area's height the head takes, as a percentage. */
     const val FACE_HEIGHT = 58
 
     /** The cell the notification shows: the current idle frame, or a reaction. */
