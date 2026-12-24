@@ -7,12 +7,11 @@ instead of falling back to another font or Pillow version, because a
 different rasterizer or font changes the pixels.
     pip install pillow==12.3.0   (the font is vendored in tools/fonts/)
 
-Badge: numbers only, a translucent strip laid over the bottom of the artwork,
-not a slice cut out of it. The picture is full bleed: the face fills the whole
-square, so a round launcher mask crops it the way it crops any other app icon
-and the face is not pushed into a smaller box. The version text is still checked
-to lie inside the circle that touches the icon edges (shrunk by a margin), so a
-round mask cannot clip the numbers.
+Picture: a paw print, not the pet's face. The app icon is its own mark, drawn
+in the family palette. Badge: numbers only, a full-width strip across the bottom
+24% of the icon, the family standard. Both the picture and the version text are
+checked to lie inside the circle that touches the icon edges (shrunk by a
+margin), so a round launcher mask cannot clip either of them.
 
 One icon variant only, the com.vanipy family standard since 2026-11-23:
 a single res/drawable/ic_launcher.png at xxxhdpi-class 192px - the
@@ -38,7 +37,6 @@ FONT_SHA256 = "d1c3ff99f1e1ce1827a33efd4dad81f40babda06bff9e43bd7591c86662a287b"
 ICON_PX = 192  # xxxhdpi-class: the single shipped variant
 S = 768
 STRIP_TOP = 0.78      # the strip is laid over 78%..100% of the icon height
-STRIP_ALPHA = 190     # the strip is translucent, so the face shows through it
 TEXT_SIZE = 0.115     # numeral size, fraction of icon size
 SAFE_R = 0.485        # the version text must stay inside this radius (fraction)
 
@@ -129,30 +127,6 @@ MUNYUK_LIGHT = (240, 232, 216, 255)
 MUNYUK_STRIP = (58, 40, 28, 255)
 
 
-def munyuk_face_fullbleed():
-    """The same monkey head, scaled so the face fills the square edge to edge."""
-    art, d = new_layer()
-    d.rectangle([0, 0, S, S], fill=MUNYUK_FUR)
-    cx, cy = S / 2, S * .46
-    head_r = S * .44
-    ear_r = S * .15
-    for sign in (-1, 1):
-        ex = cx + sign * head_r * 0.94
-        d.ellipse([ex - ear_r, cy - ear_r, ex + ear_r, cy + ear_r], fill=MUNYUK_FUR)
-        d.ellipse([ex - ear_r * .55, cy - ear_r * .55, ex + ear_r * .55, cy + ear_r * .55], fill=MUNYUK_FACE)
-    d.ellipse([cx - head_r, cy - head_r, cx + head_r, cy + head_r], fill=MUNYUK_FUR)
-    face_r = head_r * .74
-    d.ellipse([cx - face_r, cy - face_r * .92, cx + face_r, cy + face_r * 1.02], fill=MUNYUK_FACE)
-    eye_r = S * .045
-    for sign in (-1, 1):
-        ex = cx + sign * head_r * .42
-        d.ellipse([ex - eye_r, cy - eye_r, ex + eye_r, cy + eye_r], fill=(28, 22, 18, 255))
-    d.ellipse([cx - head_r * .30, cy + head_r * .22, cx + head_r * .30, cy + head_r * .62], fill=(240, 216, 184, 255))
-    d.ellipse([cx - S * .022, cy + head_r * .34, cx + S * .022, cy + head_r * .44], fill=(28, 22, 18, 255))
-    d.arc([cx - head_r * .26, cy + head_r * .38, cx + head_r * .26, cy + head_r * .62], start=20, end=160, fill=(28, 22, 18, 255), width=int(S * .022))
-    return art
-
-
 def concept_tail():
     """A tail curl: one thick spiral stroke, the monkey's tail on its own."""
     art, d = new_layer()
@@ -192,9 +166,7 @@ CONCEPTS = {
 
 
 def munyuk(version):
-    strip = (MUNYUK_STRIP[0], MUNYUK_STRIP[1], MUNYUK_STRIP[2], STRIP_ALPHA)
-    return compose(None, munyuk_face_fullbleed(), version, strip, MUNYUK_LIGHT,
-                   rounded=None, circle_check=False, text_check=True)
+    return compose(MUNYUK_BG, concept_paw(), version, MUNYUK_STRIP, MUNYUK_LIGHT, rounded=.2)
 
 
 def write_all(version, res_dir):
