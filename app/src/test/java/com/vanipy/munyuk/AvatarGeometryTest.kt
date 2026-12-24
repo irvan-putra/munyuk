@@ -135,6 +135,64 @@ class AvatarGeometryTest {
     }
 
     @Test
+    fun theBubbleIconIsAnAdaptiveCanvas() {
+        val icon = PetNotification.bubbleIcon(context)
+        assertEquals(IconCompat.TYPE_ADAPTIVE_BITMAP, icon.type)
+        val bitmap = icon.bitmap!!
+        val box = bounds(bitmap)
+        val width = box[2] - box[0]
+        val height = box[3] - box[1]
+        println("bubble icon canvas ${bitmap.width}x${bitmap.height}px at density $density")
+        println("bubble icon content left=${box[0]} top=${box[1]} right=${box[2]} bottom=${box[3]} width=$width height=$height")
+        println("content is ${100 * width / bitmap.width}% of the canvas, centred at ${(box[0] + box[2]) / 2.0}, ${(box[1] + box[3]) / 2.0}")
+        // IconCompat normalises an adaptive bitmap, so the canvas comes back scaled;
+        // what matters is that the face is centred and fills the icon, not a ring.
+        assertTrue("the face fills the icon", width > bitmap.width * 9 / 10 && height > bitmap.height * 9 / 10)
+        assertEquals(bitmap.width / 2.0, (box[0] + box[2]) / 2.0, 3.0)
+        assertEquals(bitmap.height / 2.0, (box[1] + box[3]) / 2.0, 3.0)
+    }
+
+    /** The three candidates in the same slot: the launcher icon, the face, a stock icon. */
+    @Test
+    fun drawsTheCandidatesInTheSameSlot() {
+        val slot = (48 * density).toInt()
+        val rowHeight = (72 * density).toInt()
+        val width = (411 * density).toInt()
+        val gap = (16 * density).toInt()
+        val bitmap = Bitmap.createBitmap(width, rowHeight * 4, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.parseColor("#1B1510"))
+        val circle = Path2()
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { isAntiAlias = true }
+
+        val launcher = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher)
+        val face = PetThumbnail.renderFace(context, PetNotification.avatarPx(context), PetThumbnail.cellFor(0, reaction = false))
+        val reference = Bitmap.createBitmap(slot, slot, Bitmap.Config.ARGB_8888)
+        Canvas(reference).drawColor(Color.parseColor("#3A6EA5"))
+
+        val bubble = PetNotification.bubbleIcon(context).bitmap!!
+        val labels = listOf("launcher icon in the slot", "bubble icon, adaptive canvas", "the notification's own face", "a stock app icon")
+        val sources = listOf(launcher, bubble, face, reference)
+        val text = Paint().apply {
+            color = Color.parseColor("#E8DCC8")
+            textSize = 14 * density
+            isAntiAlias = true
+        }
+        sources.forEachIndexed { index, source ->
+            val top = rowHeight * index + (rowHeight - slot) / 2f
+            canvas.save()
+            canvas.clipPath(circle.of(gap + slot / 2f, top + slot / 2f, slot / 2f))
+            canvas.drawBitmap(Bitmap.createScaledBitmap(source, slot, slot, true), gap.toFloat(), top, paint)
+            canvas.restore()
+            canvas.drawText(labels[index], (gap * 2 + slot).toFloat(), top + slot / 2f, text)
+        }
+        FileOutputStream(File("/tmp/slot-candidates.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        println("slot=${slot}px at density $density; launcher ${launcher.width}x${launcher.height}, face ${face.width}x${face.height}, reference ${reference.width}x${reference.height}")
+    }
+
+    @Test
     fun drawsWhatTheTemplateDoesWithIt() {
         val avatarPx = PetNotification.avatarPx(context)
         val face = PetThumbnail.renderFace(context, avatarPx, PetThumbnail.cellFor(0, reaction = false))
