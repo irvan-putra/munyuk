@@ -26,6 +26,7 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SmallIconGeometryTest {
     private val context get() = RuntimeEnvironment.getApplication()
+    private val density get() = context.resources.displayMetrics.density
 
     private fun raster(drawable: Drawable, size: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -85,6 +86,31 @@ class SmallIconGeometryTest {
         val scale = size / 24f
         canvas.drawCircle(12 * scale, 12 * scale, 11 * scale, paint)
         return bitmap
+    }
+
+    /** The icon where it actually lives: a dark status bar, beside a clock. */
+    @Test
+    fun drawsTheStatusBar() {
+        val width = (411 * density).toInt()
+        val barHeight = (28 * density).toInt()
+        val bitmap = Bitmap.createBitmap(width, barHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.parseColor("#0B0B0B"))
+        val icon = context.getDrawable(R.drawable.ic_notification_small)!!
+        val size = (18 * density).toInt()
+        val left = (6 * density).toInt()
+        icon.setBounds(left, (barHeight - size) / 2, left + size, (barHeight + size) / 2)
+        icon.draw(canvas)
+        val text = android.graphics.Paint().apply {
+            color = Color.parseColor("#EDEDED")
+            textSize = 13 * density
+            isAntiAlias = true
+        }
+        canvas.drawText("17:31", (14 * density).toFloat(), barHeight / 2f + 5 * density, text)
+        FileOutputStream(File("/tmp/status-bar.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        println("status bar icon ${size}px (18dp) on a ${barHeight}px bar")
     }
 
     @Test

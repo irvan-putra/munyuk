@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- munyuk's head: a tall round head with two ears, one flat colour on
-     transparent so the system can tint it. The shape fills the 24-unit box the
-     way Android's own notification icons do: about 22 units wide and tall, so
-     the platform's scaling does not make it look small beside other apps. -->
+<!-- A paw print: one flat colour on transparent, so the system tints it and it
+     still reads as a paw at status-bar size. Four solid shapes and no fine
+     detail, filling about 20 of the 24 units like Android's own icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- head: an ellipse, 17.2 wide and 20.8 tall, centred at 12,12.4 -->
+    <!-- the pad -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M3.4,12.4a8.6,10.4 0 1,0 17.2,0a8.6,10.4 0 1,0 -17.2,0z" />
-    <!-- ears: 6 units across, centred at 4,9.4 and 20,9.4, so the widest point
-         of the shape is 1 to 23 and the ears are the same size on both sides -->
+        android:pathData="M4.9,17.2a7.1,5.7 0 1,0 14.2,0a7.1,5.7 0 1,0 -14.2,0z" />
+    <!-- three toes -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M1.0,9.4a3.0,3.0 0 1,0 6.0,0a3.0,3.0 0 1,0 -6.0,0z" />
+        android:pathData="M1.9,10.2a3.3,3.3 0 1,0 6.6,0a3.3,3.3 0 1,0 -6.6,0z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M17.0,9.4a3.0,3.0 0 1,0 6.0,0a3.0,3.0 0 1,0 -6.0,0z" />
+        android:pathData="M8.7,7.9a3.3,3.3 0 1,0 6.6,0a3.3,3.3 0 1,0 -6.6,0z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M15.5,10.2a3.3,3.3 0 1,0 6.6,0a3.3,3.3 0 1,0 -6.6,0z" />
 </vector>
