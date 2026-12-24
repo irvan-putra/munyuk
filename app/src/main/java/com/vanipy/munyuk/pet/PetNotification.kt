@@ -8,9 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -54,36 +51,6 @@ object PetNotification {
 
     /** The avatar's own size: 48dp at the common densities, so the slot never upscales it. */
     const val AVATAR_DP = 48
-
-    /** A bubble icon is an adaptive icon: a 108-unit canvas with the art inside 72. */
-    const val ADAPTIVE_CANVAS_DP = 108
-    const val ADAPTIVE_CONTENT_DP = 72
-
-    /**
-     * The pet's face on an adaptive icon's canvas, for the bubble.
-     *
-     * A bubble icon is treated as an adaptive icon: a 108-unit canvas where the
-     * artwork belongs inside the inner 72. Handed a bitmap that fills its own
-     * square, the system shrinks the art into the safe zone and fills the margin,
-     * which reads as a ring around the face and a smaller icon than other apps'.
-     * This builds the canvas the way Telegram's fix does: the face centred inside
-     * the inner 72 of 108, then passed as an adaptive bitmap.
-     */
-    fun bubbleIcon(context: Context): IconCompat {
-        val density = context.resources.displayMetrics.density
-        val canvasPx = (ADAPTIVE_CANVAS_DP * density).toInt().coerceAtLeast(ADAPTIVE_CANVAS_DP)
-        val contentPx = (ADAPTIVE_CONTENT_DP * density).toInt().coerceAtLeast(ADAPTIVE_CONTENT_DP)
-        val bitmap = Bitmap.createBitmap(canvasPx, canvasPx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val face = PetThumbnail.renderFace(
-            context,
-            contentPx,
-            PetThumbnail.cellFor(System.currentTimeMillis(), reaction = false),
-        )
-        val offset = (canvasPx - contentPx) / 2f
-        canvas.drawBitmap(face, offset, offset, Paint(Paint.FILTER_BITMAP_FLAG))
-        return IconCompat.createWithAdaptiveBitmap(bitmap)
-    }
 
     /** The avatar bitmap's pixel size at this device's density. */
     fun avatarPx(context: Context): Int =
@@ -158,7 +125,7 @@ object PetNotification {
         ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
             .setShortLabel(context.getString(R.string.pet_shortcut_label))
             .setLongLabel(context.getString(R.string.pet_shortcut_label))
-            .setIcon(IconCompat.createWithResource(context, R.drawable.ic_notification))
+            .setIcon(faceIcon(context))
             .setLongLived(true)
             .setPerson(person(context))
             // A shortcut must point at an activity the launcher can start; the
@@ -178,6 +145,23 @@ object PetNotification {
             PetThumbnail.renderFace(
                 context,
                 avatarPx(context),
+                PetThumbnail.cellFor(System.currentTimeMillis(), reaction = false),
+            ),
+        )
+
+    /**
+     * The pet's face as a colour icon, for the shortcut and the bubble.
+     *
+     * Both used to carry `ic_notification`, the one-colour eye glyph that belongs
+     * in the status bar: that glyph is what a bubble shows when it takes its
+     * avatar from the conversation's shortcut rather than from the bubble's own
+     * metadata, which is why the face never appeared there.
+     */
+    fun faceIcon(context: Context): IconCompat =
+        IconCompat.createWithBitmap(
+            PetThumbnail.renderFace(
+                context,
+                LARGE_ICON_PX,
                 PetThumbnail.cellFor(System.currentTimeMillis(), reaction = false),
             ),
         )
@@ -248,7 +232,7 @@ object PetNotification {
 
         val bubble = NotificationCompat.BubbleMetadata.Builder(
             bubbleIntent,
-            bubbleIcon(context),
+            faceIcon(context),
         )
             .setDesiredHeight(context.resources.getDimensionPixelSize(R.dimen.bubble_height))
             .setAutoExpandBubble(false)

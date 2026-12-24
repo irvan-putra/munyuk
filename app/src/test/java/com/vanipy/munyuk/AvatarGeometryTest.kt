@@ -134,22 +134,59 @@ class AvatarGeometryTest {
         println("face fills ${100 * fw / face.width}% wide and ${100 * fh / face.height}% tall")
     }
 
+    /** The floating bubble as One UI draws it: a circle with the icon and a badge. */
     @Test
-    fun theBubbleIconIsAnAdaptiveCanvas() {
-        val icon = PetNotification.bubbleIcon(context)
-        assertEquals(IconCompat.TYPE_ADAPTIVE_BITMAP, icon.type)
-        val bitmap = icon.bitmap!!
-        val box = bounds(bitmap)
-        val width = box[2] - box[0]
-        val height = box[3] - box[1]
-        println("bubble icon canvas ${bitmap.width}x${bitmap.height}px at density $density")
-        println("bubble icon content left=${box[0]} top=${box[1]} right=${box[2]} bottom=${box[3]} width=$width height=$height")
-        println("content is ${100 * width / bitmap.width}% of the canvas, centred at ${(box[0] + box[2]) / 2.0}, ${(box[1] + box[3]) / 2.0}")
-        // IconCompat normalises an adaptive bitmap, so the canvas comes back scaled;
-        // what matters is that the face is centred and fills the icon, not a ring.
-        assertTrue("the face fills the icon", width > bitmap.width * 9 / 10 && height > bitmap.height * 9 / 10)
-        assertEquals(bitmap.width / 2.0, (box[0] + box[2]) / 2.0, 3.0)
-        assertEquals(bitmap.height / 2.0, (box[1] + box[3]) / 2.0, 3.0)
+    fun drawsTheBubble() {
+        val bubbleDp = 60
+        val size = (bubbleDp * density).toInt()
+        val width = (411 * density).toInt()
+        val bitmap = Bitmap.createBitmap(width, size * 2, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.parseColor("#1B1510"))
+        val gap = (16 * density).toInt()
+        val circle = Path2()
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { isAntiAlias = true }
+
+        val face = PetNotification.faceIcon(context).bitmap!!
+        val eye = android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.ic_notification)
+        val text = Paint().apply {
+            color = Color.parseColor("#E8DCC8")
+            textSize = 14 * density
+            isAntiAlias = true
+        }
+        listOf("before: the eye glyph" to eye, "now: the pet's face" to face).forEachIndexed { index, (label, source) ->
+            val top = size * index + gap / 2f
+            // the bubble's grey circle
+            val body = Paint().apply {
+                isAntiAlias = true
+                color = Color.parseColor("#3A3A3A")
+            }
+            canvas.drawCircle(gap + size / 2f, top + size / 2f, size / 2f, body)
+            canvas.save()
+            canvas.clipPath(circle.of(gap + size / 2f, top + size / 2f, size / 2f * 0.78f))
+            val inner = (size * 0.78f).toInt()
+            val left = gap + (size - inner) / 2f
+            val topIcon = top + (size - inner) / 2f
+            canvas.drawBitmap(Bitmap.createScaledBitmap(source, inner, inner, true), left, topIcon, paint)
+            canvas.restore()
+            // the app badge in the corner, as his screenshot shows it
+            val badge = (18 * density).toInt()
+            val small = context.getDrawable(R.drawable.ic_notification_small)!!
+            val badgeLeft = gap + size - badge - (2 * density).toInt()
+            val badgeTop = (top + size - badge - (2 * density).toInt()).toInt()
+            val badgeBg = Paint().apply {
+                isAntiAlias = true
+                color = Color.parseColor("#2A2A2A")
+            }
+            canvas.drawCircle(badgeLeft + badge / 2f, badgeTop + badge / 2f, badge / 2f, badgeBg)
+            small.setBounds(badgeLeft + 2, badgeTop + 2, badgeLeft + badge - 2, badgeTop + badge - 2)
+            small.draw(canvas)
+            canvas.drawText(label, (gap * 2 + size).toFloat(), top + size / 2f, text)
+        }
+        FileOutputStream(File("/tmp/bubble-icon.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        println("bubble drawn at ${bubbleDp}dp = ${size}px, icon inside ${(size * 0.78f).toInt()}px")
     }
 
     /** The three candidates in the same slot: the launcher icon, the face, a stock icon. */
@@ -159,7 +196,7 @@ class AvatarGeometryTest {
         val rowHeight = (72 * density).toInt()
         val width = (411 * density).toInt()
         val gap = (16 * density).toInt()
-        val bitmap = Bitmap.createBitmap(width, rowHeight * 4, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(width, rowHeight * 3, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.parseColor("#1B1510"))
         val circle = Path2()
@@ -170,9 +207,8 @@ class AvatarGeometryTest {
         val reference = Bitmap.createBitmap(slot, slot, Bitmap.Config.ARGB_8888)
         Canvas(reference).drawColor(Color.parseColor("#3A6EA5"))
 
-        val bubble = PetNotification.bubbleIcon(context).bitmap!!
-        val labels = listOf("launcher icon in the slot", "bubble icon, adaptive canvas", "the notification's own face", "a stock app icon")
-        val sources = listOf(launcher, bubble, face, reference)
+        val labels = listOf("launcher icon in the slot", "the notification's own face", "a stock app icon")
+        val sources = listOf(launcher, face, reference)
         val text = Paint().apply {
             color = Color.parseColor("#E8DCC8")
             textSize = 14 * density

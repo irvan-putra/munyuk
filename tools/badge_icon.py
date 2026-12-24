@@ -7,10 +7,12 @@ instead of falling back to another font or Pillow version, because a
 different rasterizer or font changes the pixels.
     pip install pillow==12.3.0   (the font is vendored in tools/fonts/)
 
-Badge: numbers only, a full-width strip across the bottom 24% of the icon.
-Picture safety: every picture pixel is checked to lie inside the circle that
-touches the icon edges (shrunk by a margin), so round launcher masks do not
-clip it; the version text is checked the same way.
+Badge: numbers only, a translucent strip laid over the bottom of the artwork,
+not a slice cut out of it. The picture is full bleed: the face fills the whole
+square, so a round launcher mask crops it the way it crops any other app icon
+and the face is not pushed into a smaller box. The version text is still checked
+to lie inside the circle that touches the icon edges (shrunk by a margin), so a
+round mask cannot clip the numbers.
 
 One icon variant only, the com.vanipy family standard since 2026-11-23:
 a single res/drawable/ic_launcher.png at xxxhdpi-class 192px - the
@@ -35,9 +37,10 @@ FONT_SYSTEM = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_SHA256 = "d1c3ff99f1e1ce1827a33efd4dad81f40babda06bff9e43bd7591c86662a287b"
 ICON_PX = 192  # xxxhdpi-class: the single shipped variant
 S = 768
-STRIP_TOP = 0.76      # strip covers 76%..100% of the icon height
+STRIP_TOP = 0.78      # the strip is laid over 78%..100% of the icon height
+STRIP_ALPHA = 190     # the strip is translucent, so the face shows through it
 TEXT_SIZE = 0.115     # numeral size, fraction of icon size
-SAFE_R = 0.485        # picture and text must stay inside this radius (fraction)
+SAFE_R = 0.485        # the version text must stay inside this radius (fraction)
 
 if PIL.__version__ != PILLOW_PIN:
     sys.exit("Pillow %s required, found %s" % (PILLOW_PIN, PIL.__version__))
@@ -90,8 +93,8 @@ def rrect(d, box, radius, fill, size=S):
     d.rounded_rectangle([c * size for c in box], radius=radius * size, fill=fill)
 
 
-def compose(bg, art, version, strip, text, rounded=None, size=S, circle_check=True):
-    """Background, then the picture layer, then the badge strip."""
+def compose(bg, art, version, strip, text, rounded=None, size=S, circle_check=True, text_check=True):
+    """Background, then the picture layer, then the badge strip laid over it."""
     if circle_check:
         assert_inside_circle(art, "picture", size)
     base = Image.new("RGBA", (size, size), bg) if bg else Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -102,7 +105,7 @@ def compose(bg, art, version, strip, text, rounded=None, size=S, circle_check=Tr
     tl, td = new_layer(size)
     f = font(int(size * TEXT_SIZE))
     td.text((size / 2, (y0 + size) / 2), version, font=f, fill=text, anchor="mm")
-    if circle_check:
+    if text_check or circle_check:
         assert_inside_circle(tl, "version text", size)
     base.alpha_composite(tl)
     if rounded:
@@ -126,31 +129,34 @@ MUNYUK_LIGHT = (240, 232, 216, 255)
 MUNYUK_STRIP = (58, 40, 28, 255)
 
 
-def munyuk_art():
-    """The munyuk picture alone: a monkey head, ears, eyes and muzzle."""
+def munyuk_face_fullbleed():
+    """The same monkey head, scaled so the face fills the square edge to edge."""
     art, d = new_layer()
-    cx, cy = S / 2, S * .40
-    head_r = S * .21
-    ear_r = S * .085
+    d.rectangle([0, 0, S, S], fill=MUNYUK_FUR)
+    cx, cy = S / 2, S * .46
+    head_r = S * .44
+    ear_r = S * .15
     for sign in (-1, 1):
-        ex = cx + sign * head_r * 0.92
+        ex = cx + sign * head_r * 0.94
         d.ellipse([ex - ear_r, cy - ear_r, ex + ear_r, cy + ear_r], fill=MUNYUK_FUR)
         d.ellipse([ex - ear_r * .55, cy - ear_r * .55, ex + ear_r * .55, cy + ear_r * .55], fill=MUNYUK_FACE)
     d.ellipse([cx - head_r, cy - head_r, cx + head_r, cy + head_r], fill=MUNYUK_FUR)
     face_r = head_r * .74
     d.ellipse([cx - face_r, cy - face_r * .92, cx + face_r, cy + face_r * 1.02], fill=MUNYUK_FACE)
-    eye_r = S * .028
+    eye_r = S * .045
     for sign in (-1, 1):
         ex = cx + sign * head_r * .42
         d.ellipse([ex - eye_r, cy - eye_r, ex + eye_r, cy + eye_r], fill=(28, 22, 18, 255))
     d.ellipse([cx - head_r * .30, cy + head_r * .22, cx + head_r * .30, cy + head_r * .62], fill=(240, 216, 184, 255))
-    d.ellipse([cx - S * .012, cy + head_r * .34, cx + S * .012, cy + head_r * .44], fill=(28, 22, 18, 255))
-    d.arc([cx - head_r * .26, cy + head_r * .38, cx + head_r * .26, cy + head_r * .62], start=20, end=160, fill=(28, 22, 18, 255), width=int(S * .012))
+    d.ellipse([cx - S * .022, cy + head_r * .34, cx + S * .022, cy + head_r * .44], fill=(28, 22, 18, 255))
+    d.arc([cx - head_r * .26, cy + head_r * .38, cx + head_r * .26, cy + head_r * .62], start=20, end=160, fill=(28, 22, 18, 255), width=int(S * .022))
     return art
 
 
 def munyuk(version):
-    return compose(MUNYUK_BG, munyuk_art(), version, MUNYUK_STRIP, MUNYUK_LIGHT, rounded=.2)
+    strip = (MUNYUK_STRIP[0], MUNYUK_STRIP[1], MUNYUK_STRIP[2], STRIP_ALPHA)
+    return compose(None, munyuk_face_fullbleed(), version, strip, MUNYUK_LIGHT,
+                   rounded=None, circle_check=False, text_check=True)
 
 
 def write_all(version, res_dir):
