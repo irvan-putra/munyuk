@@ -59,7 +59,7 @@ android {
 }
 
 jacoco {
-    toolVersion = "0.8.12"
+    toolVersion = "0.8.16"
 }
 
 // JaCoCo cannot see classes Robolectric loads in its own classloader on JDK 17
