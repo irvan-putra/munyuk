@@ -153,6 +153,44 @@ def munyuk_face_fullbleed():
     return art
 
 
+def concept_tail():
+    """A tail curl: one thick spiral stroke, the monkey's tail on its own."""
+    art, d = new_layer()
+    cx, cy = S * .5, S * .36
+    width = int(S * .085)
+    d.arc([cx - S * .26, cy - S * .26, cx + S * .26, cy + S * .26], start=210, end=500, fill=MUNYUK_FUR, width=width)
+    d.arc([cx - S * .14, cy - S * .14, cx + S * .14, cy + S * .14], start=30, end=330, fill=MUNYUK_FUR, width=width)
+    return art
+
+
+def concept_bubble():
+    """A speech bubble with a line in it: what the pet posts."""
+    art, d = new_layer()
+    box = (S * .22, S * .18, S * .78, S * .56)
+    d.rounded_rectangle(box, radius=S * .09, fill=MUNYUK_FACE)
+    d.polygon([(S * .34, S * .55), (S * .50, S * .55), (S * .36, S * .68)], fill=MUNYUK_FACE)
+    for i, y in enumerate((S * .30, S * .40)):
+        d.rounded_rectangle((S * .32, y, S * .68 - i * S * .12, y + S * .045), radius=S * .02, fill=MUNYUK_FUR)
+    return art
+
+
+def concept_paw():
+    """A paw print: four toes and a pad."""
+    art, d = new_layer()
+    d.ellipse((S * .34, S * .36, S * .66, S * .62), fill=MUNYUK_FACE)
+    toe_r = S * .055
+    for fx, fy in ((.40, .29), (.50, .25), (.60, .29)):
+        d.ellipse([S * fx - toe_r, S * fy - toe_r, S * fx + toe_r, S * fy + toe_r], fill=MUNYUK_FACE)
+    return art
+
+
+CONCEPTS = {
+    "tail": concept_tail,
+    "bubble": concept_bubble,
+    "paw": concept_paw,
+}
+
+
 def munyuk(version):
     strip = (MUNYUK_STRIP[0], MUNYUK_STRIP[1], MUNYUK_STRIP[2], STRIP_ALPHA)
     return compose(None, munyuk_face_fullbleed(), version, strip, MUNYUK_LIGHT,
@@ -199,7 +237,27 @@ def default_version():
         return fh.read().strip()
 
 
+def write_concepts(version, out_dir):
+    """Draw each launcher concept, for review only: nothing is written to res."""
+    os.makedirs(out_dir, exist_ok=True)
+    written = []
+    for name, art in CONCEPTS.items():
+        icon = compose(MUNYUK_BG, art(), version, MUNYUK_STRIP, MUNYUK_LIGHT, rounded=.2)
+        path = os.path.join(out_dir, "concept-%s.png" % name)
+        icon.resize((ICON_PX, ICON_PX), Image.LANCZOS).save(path, optimize=True)
+        big = os.path.join(out_dir, "concept-%s-3x.png" % name)
+        icon.resize((ICON_PX * 3, ICON_PX * 3), Image.LANCZOS).save(big, optimize=True)
+        written.append(path)
+    print("wrote concepts to", out_dir)
+    return written
+
+
 def main():
+    if "--concepts" in sys.argv[1:]:
+        argv = [a for a in sys.argv[1:] if a != "--concepts"]
+        version = parse_version(["badge_icon.py"] + argv, fallback=default_version())
+        write_concepts(version, os.path.join(ROOT, "build", "concepts"))
+        return
     check_mode = "--check" in sys.argv[1:]
     argv = [a for a in sys.argv[1:] if a != "--check"]
     version = parse_version(["badge_icon.py"] + argv, fallback=default_version())
