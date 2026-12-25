@@ -11,6 +11,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.nio.file.Files
 import java.io.FileOutputStream
 
 /**
@@ -25,6 +26,12 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SmallIconGeometryTest {
+
+    // Renders land in a directory this run creates, never a fixed /tmp path:
+    // two runs on one machine would otherwise write over each other's pictures.
+    private val renders: File = Files.createTempDirectory("munyuk-render-").toFile()
+
+    private fun render(name: String): String = File(renders, name).path
     private val context get() = RuntimeEnvironment.getApplication()
     private val density get() = context.resources.displayMetrics.density
 
@@ -107,7 +114,7 @@ class SmallIconGeometryTest {
             isAntiAlias = true
         }
         canvas.drawText("17:31", (14 * density).toFloat(), barHeight / 2f + 5 * density, text)
-        FileOutputStream(File("/tmp/status-bar.png")).use {
+        FileOutputStream(File(render("status-bar.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         println("status bar icon ${size}px (18dp) on a ${barHeight}px bar")
@@ -130,7 +137,7 @@ class SmallIconGeometryTest {
             canvas.drawBitmap(reference(size), x, gap.toFloat(), null)
             x += size + gap
         }
-        FileOutputStream(File("/tmp/small-icon-compare.png")).use {
+        FileOutputStream(File(render("small-icon-compare.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }

@@ -19,6 +19,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.nio.file.Files
 import java.io.FileOutputStream
 
 /** Renders the notification's own layouts and the icon comparison as pictures. */
@@ -26,6 +27,12 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NotificationShotTest {
+
+    // Renders land in a directory this run creates, never a fixed /tmp path:
+    // two runs on one machine would otherwise write over each other's pictures.
+    private val renders: File = Files.createTempDirectory("munyuk-render-").toFile()
+
+    private fun render(name: String): String = File(renders, name).path
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private val density get() = context.resources.displayMetrics.density
 
@@ -54,8 +61,8 @@ class NotificationShotTest {
 
     @Test
     fun drawsBothForms() {
-        save(card(R.layout.notification_pet_expanded, "drink some water"), "/tmp/notification-expanded.png")
-        save(card(R.layout.notification_pet, "drink some water"), "/tmp/notification-collapsed.png")
+        save(card(R.layout.notification_pet_expanded, "drink some water"), render("notification-expanded.png"))
+        save(card(R.layout.notification_pet, "drink some water"), render("notification-collapsed.png"))
     }
 
     /** The notification's small icon as the status bar draws it, and blown up. */
@@ -79,7 +86,7 @@ class NotificationShotTest {
             canvas.restore()
             x += px + gap
         }
-        save(bitmap, "/tmp/small-icon.png")
+        save(bitmap, render("small-icon.png"))
     }
 
     @Test
@@ -104,6 +111,6 @@ class NotificationShotTest {
         canvas.drawBitmap(Bitmap.createScaledBitmap(pet, slot, slot, true), right.toFloat(), gap.toFloat(), null)
         canvas.drawText("app icon", left.toFloat(), (gap + slot + 18 * density), label)
         canvas.drawText("large icon", right.toFloat(), (gap + slot + 18 * density), label)
-        save(bitmap, "/tmp/icon-compare.png")
+        save(bitmap, render("icon-compare.png"))
     }
 }

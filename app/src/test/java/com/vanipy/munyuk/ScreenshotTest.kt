@@ -10,6 +10,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.nio.file.Files
 import java.io.FileOutputStream
 
 /**
@@ -20,6 +21,12 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
+
+    // Renders land in a directory this run creates, never a fixed /tmp path:
+    // two runs on one machine would otherwise write over each other's pictures.
+    private val renders: File = Files.createTempDirectory("munyuk-render-").toFile()
+
+    private fun render(name: String): String = File(renders, name).path
     private fun draw(activity: MainActivity, path: String) {
         val decor: View = activity.window.decorView
         val width = 1080
@@ -56,11 +63,11 @@ class ScreenshotTest {
 
     @Test
     fun drawsTheBubbleCard() {
-        drawBubble(Robolectric.buildActivity(PetBubbleActivity::class.java).setup().get(), "/tmp/bubble-card.png")
+        drawBubble(Robolectric.buildActivity(PetBubbleActivity::class.java).setup().get(), render("bubble-card.png"))
     }
 
     @Test
     fun drawsThePetScreen() {
-        draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), "/tmp/pet-screen.png")
+        draw(Robolectric.buildActivity(MainActivity::class.java).setup().get(), render("pet-screen.png"))
     }
 }

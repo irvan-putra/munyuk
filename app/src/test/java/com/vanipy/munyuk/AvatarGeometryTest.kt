@@ -18,6 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.nio.file.Files
 import java.io.FileOutputStream
 
 /**
@@ -28,6 +29,12 @@ import java.io.FileOutputStream
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AvatarGeometryTest {
+
+    // Renders land in a directory this run creates, never a fixed /tmp path:
+    // two runs on one machine would otherwise write over each other's pictures.
+    private val renders: File = Files.createTempDirectory("munyuk-render-").toFile()
+
+    private fun render(name: String): String = File(renders, name).path
     private val context get() = RuntimeEnvironment.getApplication()
     private val density get() = context.resources.displayMetrics.density
 
@@ -124,7 +131,7 @@ class AvatarGeometryTest {
         canvas.drawText("another app", (gap * 2 + slot).toFloat(), rowHeight * 1.5f, text)
         canvas.drawText("a notification", (gap * 2 + slot).toFloat(), rowHeight * 1.5f + 16 * density, sub)
 
-        FileOutputStream(File("/tmp/row-at-his-density.png")).use {
+        FileOutputStream(File(render("row-at-his-density.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         val fw = faceBox[2] - faceBox[0]
@@ -183,7 +190,7 @@ class AvatarGeometryTest {
             small.draw(canvas)
             canvas.drawText(label, (gap * 2 + size).toFloat(), top + size / 2f, text)
         }
-        FileOutputStream(File("/tmp/bubble-icon.png")).use {
+        FileOutputStream(File(render("bubble-icon.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         println("bubble drawn at ${bubbleDp}dp = ${size}px, icon inside ${(size * 0.78f).toInt()}px")
@@ -222,7 +229,7 @@ class AvatarGeometryTest {
             canvas.restore()
             canvas.drawText(labels[index], (gap * 2 + slot).toFloat(), top + slot / 2f, text)
         }
-        FileOutputStream(File("/tmp/slot-candidates.png")).use {
+        FileOutputStream(File(render("slot-candidates.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         println("slot=${slot}px at density $density; launcher ${launcher.width}x${launcher.height}, face ${face.width}x${face.height}, reference ${reference.width}x${reference.height}")
@@ -263,7 +270,7 @@ class AvatarGeometryTest {
         small.setBounds(gap * 3 + slot * 2, gap, gap * 3 + slot * 2 + (24 * density).toInt(), gap + (24 * density).toInt())
         small.draw(canvas)
 
-        FileOutputStream(File("/tmp/avatar-slot.png")).use {
+        FileOutputStream(File(render("avatar-slot.png"))).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         println("slot=${slot}px (48dp), avatar bitmap=${avatarPx}px, small icon=${(24 * density).toInt()}px (24dp)")
