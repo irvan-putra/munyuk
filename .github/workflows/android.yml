@@ -21,7 +21,10 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Build and test
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        # coverageCheck is the gate app/build.gradle.kts already defines: JaCoCo
+        # over the unit tests, minimum 1.0. It was written and nothing ever
+        # called it, so a shortfall could not turn anything red.
+        run: gradle --no-daemon :app:testDebugUnitTest :app:coverageCheck :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: munyuk-debug-apk
