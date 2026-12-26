@@ -96,8 +96,15 @@ tasks.register<JacocoCoverageVerification>("coverageCheck") {
     executionData.setFrom(coveredExec)
     violationRules {
         rule {
-            limit {
-                minimum = "1.0".toBigDecimal()
+            // A limit with no counter checks the default one (instructions) and
+            // nothing else, so a gate written that way stays green while a
+            // branch is never taken. Every measure JaCoCo counts is at 100.
+            listOf("INSTRUCTION", "LINE", "BRANCH", "METHOD").forEach { counter ->
+                limit {
+                    this.counter = counter
+                    value = "COVEREDRATIO"
+                    minimum = "1.0".toBigDecimal()
+                }
             }
         }
     }

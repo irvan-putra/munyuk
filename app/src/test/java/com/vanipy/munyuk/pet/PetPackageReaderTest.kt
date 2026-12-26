@@ -46,6 +46,16 @@ class PetPackageReaderTest {
     }
 
     @Test
+    fun rejectsAnAtlasWhoseWidthIsNotWholeFrames() {
+        // The height here is a whole number of frames, so this is the one case
+        // where the width alone has to reject the atlas.
+        assertEquals(
+            "atlas is 1500x1872, not whole 192x208 frames",
+            reasonOf(PetPackageReader.read("""{"id":"a","displayName":"A","spritesheetPath":"s.png"}""", 1500, 1872)),
+        )
+    }
+
+    @Test
     fun rejectsInvalidJson() {
         assertEquals("pet.json is not valid JSON", reasonOf(PetPackageReader.read("{", 1536, 1872)))
     }
