@@ -51,6 +51,16 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Experiment: the build file says this breaks the test JVM on JDK 17. tangkai runs the same
+        // setting on the same JDK with jdk.internal.* excluded and its tests pass, so the belief is
+        // being re-tested rather than the configuration changed on faith. If this run dies, the
+        // failure is the answer and the exclusion list in this file is justified as written.
+        unitTests.all { test ->
+            test.jacoco {
+                includeNoLocationClasses = true
+                excludes = ['jdk.internal.*']
+            }
+        }
     }
 
     kotlinOptions {
