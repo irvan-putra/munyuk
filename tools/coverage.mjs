@@ -19,7 +19,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { collect } = require('./v8-coverage.cjs');
+const { collect, mergeEntries } = require('./v8-coverage.cjs');
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const TYPES = {
@@ -31,8 +31,27 @@ const TYPES = {
 };
 
 const server = createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname));
+  const asked = new URL(request.url, 'http://x');
+  const path = normalize(decodeURIComponent(asked.pathname));
   const file = join(SITE, path === '/' ? 'index.html' : path);
+  // A deploy that shipped something wrong: the flag picks which file is not there, so the page's
+  // own sentences for a missing manifest and a missing atlas can be read rather than guessed at.
+  const broken = asked.searchParams.get('broken');
+  if (broken === 'manifest' && path.endsWith('pet.json')) {
+    response.writeHead(404);
+    response.end('not found');
+    return;
+  }
+  if (broken === 'atlas' && path.endsWith('spritesheet.png')) {
+    response.writeHead(404);
+    response.end('not found');
+    return;
+  }
+  if (broken === 'shape' && path.endsWith('pet.json')) {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify({ spritesheetPath: 'other.png', displayName: 'Munyuk', description: 'x' }));
+    return;
+  }
   try {
     const body = await readFile(file);
     response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
@@ -116,12 +135,75 @@ try {
   server.close();
 }
 
+// The same page, handed deploys that are missing a file. Each has a sentence the page puts on
+// screen, and each is a state a person meets when a deploy went wrong rather than a line nobody wrote.
+const brokenScripts = [];
+for (const [flag, expected] of [
+  ['manifest', 'pet.json answered 404'],
+  ['atlas', 'the atlas did not load'],
+  ['shape', 'unexpected spritesheetPath other.png'],
+]) {
+  const brokenServer = createServer(async (request, response) => {
+    const asked = new URL(request.url, 'http://x');
+    const path = normalize(decodeURIComponent(asked.pathname));
+    const file = join(SITE, path === '/' ? 'index.html' : path);
+    if (flag === 'manifest' && path.endsWith('pet.json')) {
+      response.writeHead(404);
+      response.end('not found');
+      return;
+    }
+    if (flag === 'atlas' && path.endsWith('spritesheet.png')) {
+      response.writeHead(404);
+      response.end('not found');
+      return;
+    }
+    if (flag === 'shape' && path.endsWith('pet.json')) {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ spritesheetPath: 'other.png', displayName: 'Munyuk', description: 'x' }));
+      return;
+    }
+    try {
+      const body = await readFile(file);
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+      response.end(body);
+    } catch {
+      response.writeHead(404);
+      response.end('not found');
+    }
+  });
+  await new Promise((resolve) => brokenServer.listen(0, '127.0.0.1', resolve));
+  const brokenBase = `http://127.0.0.1:${brokenServer.address().port}/`;
+  try {
+    const broken = await collect({
+      url: brokenBase,
+      settleMs: 300,
+      setup: async ({ cdp, sessionId, sleep }) => {
+        let status = '';
+        for (let i = 0; i < 60; i += 1) {
+          status = await evaluate(cdp, sessionId, 'document.getElementById("status").textContent');
+          if (status && !status.startsWith('loading')) break;
+          await sleep(100);
+        }
+        check(`a deploy with a broken ${flag} says so`, status === expected, status);
+        return status;
+      },
+    });
+    brokenScripts.push(...broken.scripts);
+  } finally {
+    brokenServer.close();
+  }
+}
+
 for (const { name, ok, detail } of checks) {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' :: got ' + detail}`);
 }
 
+writeFileSync('/tmp/munyuk-raw.json', JSON.stringify(result.scripts, null, 1));
 const totals = new Map();
-for (const entry of result.scripts) {
+// Each pass serves on its own port, so the same script has a different URL in each: the path is
+// what identifies it, and merging by the full URL would count every pass as a separate file.
+const sameScript = (entry) => ({ ...entry, url: new URL(entry.url).pathname });
+for (const entry of mergeEntries([...result.scripts, ...brokenScripts].map(sameScript))) {
   if (!entry.url) continue;
   let covered = 0;
   let total = 0;
@@ -140,12 +222,12 @@ const files = [...totals.entries()]
 const covered = files.reduce((n, f) => n + f.covered, 0);
 const total = files.reduce((n, f) => n + f.total, 0);
 console.log(`browser coverage (munyuk): ${files.length} scripts, ranges ${covered}/${total}`);
-for (const f of files) console.log(`  ${new URL(f.url).pathname} ${f.covered}/${f.total}`);
+for (const f of files) console.log(`  ${f.url} ${f.covered}/${f.total}`);
 // Written as well as printed: the gate reads a report, and a run that writes none is a failure
 // there rather than a figure nobody kept.
 writeFileSync(
   'coverage-browser.json',
-  JSON.stringify({ files: files.map((f) => ({ ...f, file: new URL(f.url).pathname })) }, null, 1)
+  JSON.stringify({ files: files.map((f) => ({ ...f, file: f.url })) }, null, 1)
 );
 for (const error of result.consoleErrors) console.error(`page error: ${error}`);
 
