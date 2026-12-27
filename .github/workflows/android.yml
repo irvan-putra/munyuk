@@ -25,6 +25,16 @@ jobs:
         # over the unit tests, minimum 1.0. It was written and nothing ever
         # called it, so a shortfall could not turn anything red.
         run: gradle --no-daemon :app:testDebugUnitTest :app:coverageCheck :app:assembleDebug
+      - name: Keep the coverage report
+        # always(): coverageCheck fails the build on a shortfall, and a report that only uploads on
+        # success is a report nobody can read when it matters. The XML is what names the classes and
+        # lines a test does not reach, which is the work list the gate is asking for.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: app/build/reports/jacoco/coverageReport/coverageReport.xml
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: munyuk-debug-apk
