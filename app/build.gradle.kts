@@ -62,15 +62,19 @@ jacoco {
     toolVersion = "0.8.16"
 }
 
-// JaCoCo cannot see classes Robolectric loads in its own classloader on JDK 17
-// (includeNoLocationClasses breaks the test JVM), so the coverage gate covers
-// the plain-Kotlin classes. PetNotification is tested under Robolectric but is
-// outside this gate; issue #6 tracks making the agent see it.
+// JaCoCo skips the classes Robolectric loads in its own classloader unless the test task sets
+// includeNoLocationClasses. The note that used to sit here said that setting breaks the test JVM on
+// JDK 17. It does not: on run 52141199672, with the setting on and jdk.internal.* excluded, the
+// tests ran to completion and the six Robolectric-covered classes were measured - 1,828 of 1,924
+// instructions covered, the gate red on the 96 no test reaches. They are outside this gate because
+// nobody has brought them in yet, not because the agent cannot see them; issue #6 tracks that work.
 // The renderer's logic is plain Kotlin, so it is covered on the JVM. The Android
 // view and activity need an instrumented run; that is an open roadmap item.
 val coveredClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
     include("com/vanipy/munyuk/pet/*.class")
-    // Robolectric-covered Android classes: the agent cannot see them on JDK 17.
+    // Robolectric-covered Android classes, outside the gate until #6 brings them in. The agent
+    // does see them once the test task sets includeNoLocationClasses; this is a scope decision,
+    // not a limitation of the agent.
     exclude("**/PetView*", "**/PetNotification*", "**/PetSchedule*", "**/PetUpdateReceiver*", "**/PetPoster*", "**/PetThumbnail*")
 }
 
