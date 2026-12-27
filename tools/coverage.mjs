@@ -12,6 +12,7 @@
 // Chrome/Chromium binary (CHROME_PATH overrides the search).
 
 import { readFile } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, normalize } from 'node:path';
@@ -140,6 +141,12 @@ const covered = files.reduce((n, f) => n + f.covered, 0);
 const total = files.reduce((n, f) => n + f.total, 0);
 console.log(`browser coverage (munyuk): ${files.length} scripts, ranges ${covered}/${total}`);
 for (const f of files) console.log(`  ${new URL(f.url).pathname} ${f.covered}/${f.total}`);
+// Written as well as printed: the gate reads a report, and a run that writes none is a failure
+// there rather than a figure nobody kept.
+writeFileSync(
+  'coverage-browser.json',
+  JSON.stringify({ files: files.map((f) => ({ ...f, file: new URL(f.url).pathname })) }, null, 1)
+);
 for (const error of result.consoleErrors) console.error(`page error: ${error}`);
 
 process.exit(checks.every((c) => c.ok) ? 0 : 1);

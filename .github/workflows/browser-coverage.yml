@@ -1,0 +1,39 @@
+name: browser coverage
+
+# The site driven in a real browser, and the figure it measured gated. tools/coverage.mjs serves
+# site/, loads it in headless Chrome, plays both loops through the page's own buttons and prints the
+# ranges V8 executed. Nothing ran it before this job.
+#
+# The gate is at every range covered: the page has to leave nothing at zero, and a run that writes
+# no report fails rather than reading as unmeasured.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The page in a real browser
+        run: node tools/coverage.mjs
+      - name: Gate the figure at every range covered
+        run: python3 tools/browser-coverage-gate.py coverage-browser.json
+      - name: Keep the figure this run measured
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: munyuk-browser-coverage
+          path: coverage-browser.json
+          if-no-files-found: warn
+          retention-days: 14
