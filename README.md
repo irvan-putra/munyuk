@@ -32,6 +32,7 @@ Short lines, in Irvan's framing. Each one that needs work has an issue.
 - The pet is a snake, because Python. It gets a new on-device model every so often, and it sheds its old skin to fit the new one. — [#9](https://github.com/irvan-putra/munyuk/issues/9)
 - The pet's line comes from an on-device model, with no cost per interaction: a pet app cannot pay per message, so what decides whether the pet feels alive is speed, memory and battery on a cheap phone, not the model's benchmark rank. The numbers are on the [Daya small-models experiment](https://vanipy.com/daya/small-models-experiment.html). — [#10](https://github.com/irvan-putra/munyuk/issues/10)
 - Which models can actually ship is a licence question, not a size question. YOLOv8n is AGPL-3.0, Silero's voice activity model is non-commercial, and the Indonesian Piper voice was trained on a non-commercial dataset: fine for a demo and his own phone, not automatically fine in a paid app. — [#11](https://github.com/irvan-putra/munyuk/issues/11)
+- [Mutation testing: PIT on the JVM unit tests, the gate and the first measurement](https://github.com/irvan-putra/munyuk/issues/13)
 
 ## Build
 
