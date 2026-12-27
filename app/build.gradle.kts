@@ -56,9 +56,9 @@ android {
         // being re-tested rather than the configuration changed on faith. If this run dies, the
         // failure is the answer and the exclusion list in this file is justified as written.
         unitTests.all { test ->
-            test.jacoco {
-                includeNoLocationClasses = true
-                excludes = ['jdk.internal.*']
+            test.extensions.configure<org.gradle.testing.jacoco.plugins.JacocoTaskExtension> {
+                setIncludeNoLocationClasses(true)
+                setExcludes(listOf("jdk.internal.*"))
             }
         }
     }
