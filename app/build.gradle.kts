@@ -94,6 +94,12 @@ tasks.register<JacocoCoverageVerification>("coverageCheck") {
     classDirectories.setFrom(coveredClasses)
     sourceDirectories.setFrom(files("src/main/java"))
     executionData.setFrom(coveredExec)
+    // A verification Gradle can serve from its build cache, or call up to date,
+    // is a guard that cannot tell the difference: it reports success for work it
+    // never did. CI served this one FROM-CACHE on 8547c31. It now runs on every
+    // build, on every head, whatever the cache holds.
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
     violationRules {
         rule {
             // A limit with no counter checks the default one (instructions) and
@@ -107,6 +113,45 @@ tasks.register<JacocoCoverageVerification>("coverageCheck") {
                 }
             }
         }
+    }
+    // A verdict with no number leaves a reader looking at a green tick and
+    // guessing. This prints the four measures the gate verified, pass or fail.
+    finalizedBy("coverageFigure")
+}
+
+// Prints what coverageCheck verified. It runs as a finalizer so the figure is
+// printed on a failing gate too.
+tasks.register("coverageFigure") {
+    // The numbers come from the report task that already exists; this only
+    // reads them out, on every build.
+    dependsOn("coverageReport")
+    outputs.upToDateWhen { false }
+    doLast {
+        val file = layout.buildDirectory
+            .file("reports/jacoco/coverageReport/coverageReport.xml").get().asFile
+        if (!file.exists()) {
+            logger.lifecycle("coverage: the gate wrote no report")
+            return@doLast
+        }
+        // The report names its DTD relatively; nothing here should reach out
+        // for it.
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+        val counters = factory.newDocumentBuilder().parse(file).getElementsByTagName("counter")
+        val wanted = listOf("INSTRUCTION", "LINE", "BRANCH", "METHOD")
+        val parts = mutableListOf<String>()
+        for (i in 0 until counters.length) {
+            val el = counters.item(i) as org.w3c.dom.Element
+            if (el.parentNode.nodeName != "report") continue
+            val type = el.getAttribute("type")
+            if (type !in wanted) continue
+            val missed = el.getAttribute("missed").toInt()
+            val covered = el.getAttribute("covered").toInt()
+            val total = missed + covered
+            val pct = if (total == 0) 100.0 else 100.0 * covered / total
+            parts += "%s %d/%d %.2f%%".format(type, covered, total, pct)
+        }
+        logger.lifecycle("coverage: " + parts.joinToString(", "))
     }
 }
 
