@@ -3,6 +3,7 @@ package com.vanipy.munyuk.pet
 import android.app.PendingIntent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import com.vanipy.munyuk.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
