@@ -10,12 +10,31 @@ rather than "not measured yet".
     python3 tools/browser-coverage-gate.py coverage-browser.json [more reports...]
 
 A report names its files as `file` (the page's own paths) or `url` (what the browser asked for);
-either is read, because the flows that collect from playwright write the URL and the ones that
-drive Chrome over CDP write the path.
+either is read.
+
+A range the browser provably cannot reach is listed in tools/browser-coverage-limits.json with the
+reason and the call path that proves it. The rule that file states, and this gate enforces: a gap
+that is not listed is a failure, and an entry is deleted the moment its range becomes reachable -
+so a listed range that is now covered fails too.
+
+The shape is denting's (tools/browser-coverage-gate.py), the same harness on the same class of
+problem, rather than a second shape for the same question.
 """
 import json
 import pathlib
 import sys
+
+LIMITS = pathlib.Path(__file__).with_name("browser-coverage-limits.json")
+
+
+def load_limits():
+    if not LIMITS.exists():
+        return {}
+    data = json.loads(LIMITS.read_text())
+    listed = {}
+    for entry in data.get("limits", []):
+        listed[(entry["file"], entry["startOffset"], entry["endOffset"])] = entry
+    return listed
 
 
 def name_of(entry):
@@ -27,6 +46,8 @@ def main(paths):
         print("browser coverage gate: no report named, so nothing was measured")
         return 1
 
+    limits = load_limits()
+    seen = set()
     failures = 0
     total_files = 0
     for raw in paths:
@@ -45,13 +66,33 @@ def main(paths):
         print(f"{path}:")
         for entry in files:
             print(f"  {name_of(entry)} {entry['covered']}/{entry['total']}")
-            if entry["covered"] != entry["total"]:
-                failures += 1
+            for gap in entry.get("gaps", []):
+                key = (name_of(entry), gap["startOffset"], gap["endOffset"])
+                seen.add(key)
+                if key in limits:
+                    print(f"    known limit at {gap['startOffset']}-{gap['endOffset']}: {limits[key]['why']}")
+                else:
+                    print(f"    GAP at {gap['startOffset']}-{gap['endOffset']}: not listed in the limits file")
+                    failures += 1
+
+    for key, entry in limits.items():
+        if key not in seen:
+            print(
+                f"browser coverage gate: the limits file names {key[0]} {key[1]}-{key[2]}, "
+                "which is covered or gone now; delete that entry"
+            )
+            failures += 1
 
     if failures:
         print(f"browser coverage gate: {failures} gap(s); every range has to be covered")
         return 1
-    print(f"browser coverage gate: {total_files} files, every range covered")
+    if limits:
+        print(
+            f"browser coverage gate: {total_files} files, every range covered except the "
+            f"{len(limits)} written limit(s)"
+        )
+    else:
+        print(f"browser coverage gate: {total_files} files, every range covered")
     return 0
 
 

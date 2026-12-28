@@ -1,0 +1,4 @@
+{
+  "rule": "Each entry is a span the browser provably cannot reach. A gap that is not listed here is a failure, and an entry is deleted the moment its span becomes reachable - a listed span that is now covered fails too.",
+  "limits": []
+}

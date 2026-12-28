@@ -1,11 +1,15 @@
 name: browser coverage
 
 # The site driven in a real browser, and the figure it measured gated. tools/coverage.mjs serves
-# site/, loads it in headless Chrome, plays both loops through the page's own buttons and prints the
-# ranges V8 executed. Nothing ran it before this job.
+# site/, loads it in headless Chrome, plays both loops through the page's own buttons, then hands the
+# page three broken deploys (a missing manifest, a missing atlas, a manifest naming another atlas)
+# and one of the wrong shape, and prints the ranges V8 executed.
 #
-# The gate is at every range covered: the page has to leave nothing at zero, and a run that writes
-# no report fails rather than reading as unmeasured.
+# Each pass is its own report, merged by tools/merge-coverage.cjs: a byte is covered when some pass
+# did not skip it, so a gap is a span every pass skipped. The gate is at every range covered: the
+# page has to leave nothing at zero, a run that writes no report fails rather than reading as
+# unmeasured, and a span the browser provably cannot reach has to be written down in
+# tools/browser-coverage-limits.json with the call path that proves it.
 
 on:
   push:

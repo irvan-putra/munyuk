@@ -42,6 +42,7 @@ Needs the Android SDK and JDK 17.
 gradle :app:assembleRelease    # the signed APK, needs the keystore in the environment (SIGNING.md)
 gradle :app:testDebugUnitTest  # the JVM tests
 gradle :app:coverageCheck      # 100% on the renderer's plain-Kotlin classes
+node tools/coverage.mjs        # the site's preview script in a real Chrome, and the ranges it ran
 ```
 
 The debug APK is also built by CI and attached to the workflow run.
