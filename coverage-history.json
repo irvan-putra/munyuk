@@ -130,6 +130,22 @@
    "functions": null,
    "lines": null,
    "measure": "v8-ranges"
+  },
+  {
+   "run_id": "52503948963-unit",
+   "run_at": "2026-12-29T10:55:37Z",
+   "statements": 100.0,
+   "statements_covered": 552,
+   "statements_total": 552,
+   "branches": 100.0,
+   "branches_covered": 56,
+   "branches_total": 56,
+   "functions": 100.0,
+   "functions_covered": 42,
+   "functions_total": 42,
+   "lines": 100.0,
+   "lines_covered": 87,
+   "lines_total": 87
   }
  ]
 }
