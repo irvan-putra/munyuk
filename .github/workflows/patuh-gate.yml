@@ -1,0 +1,32 @@
+# Family consistency checks from irvan-putra/patuh, on every push to main.
+#
+# Irvan chose this on 29 December 2026: munyuk was the only Android app without the gate, and the
+# answer was to wire it here rather than to change anything else. munyuk's icon_mode is family, so
+# the family icon geometry applies; its permissions baseline is POST_NOTIFICATIONS alone.
+name: patuh consistency gate
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-gate:
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@8b75a20eeab7fae7349818c56da05648f03936c3
+    with:
+      app: munyuk
+      published: false
+  verify-live-release:
+    if: github.event_name == 'workflow_dispatch'
+    uses: irvan-putra/patuh/.github/workflows/release-gate.yml@8b75a20eeab7fae7349818c56da05648f03936c3
+    with:
+      app: munyuk
+      published: true
+
+  identity:
+    # Every commit a push carries is authored and committed by somebody this
+    # repository records, and the guard files it carries are patuh's copies.
+    # The check itself lives in cetakan so it can be fixed in one place.
+    uses: irvan-putra/cetakan/.github/workflows/identity-guard.yml@0e3a3ed3e960cd3cdcef6fb26147d75d850848fb
+    with:
+      before: ${{ github.event.before }}
