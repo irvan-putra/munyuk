@@ -354,6 +354,19 @@
    "lines_total": 87,
    "commit": "3f1f662d2dde0a2aa1ab9c04191f2ef44f76a464",
    "tree": "00f8b8061b18195234698249cfe651cf328a41b6"
+  },
+  {
+   "run_id": "53022536348",
+   "run_at": "2026-12-31T19:08:10Z",
+   "statements": 58.33,
+   "statements_covered": 14,
+   "statements_total": 24,
+   "branches": null,
+   "functions": null,
+   "lines": null,
+   "measure": "v8-ranges",
+   "commit": "af9cedb94224c0ccb5e4ddd260552dd9aeed0044",
+   "tree": "d34171301f61704f12b9288762e6a6191957dd81"
   }
  ]
 }
