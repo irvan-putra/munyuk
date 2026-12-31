@@ -184,6 +184,17 @@
    "functions": null,
    "lines": null,
    "measure": "v8-ranges"
+  },
+  {
+   "run_id": "52932600677",
+   "run_at": "2026-12-31T09:01:04Z",
+   "statements": 58.33,
+   "statements_covered": 14,
+   "statements_total": 24,
+   "branches": null,
+   "functions": null,
+   "lines": null,
+   "measure": "v8-ranges"
   }
  ]
 }
