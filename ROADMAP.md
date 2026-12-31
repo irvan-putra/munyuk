@@ -33,6 +33,7 @@ What it is: an Android pet that sits over other apps, reading pet packages in th
 - The pet is a snake, because Python, and it sheds its old skin when it gets a new on-device model — [#9](https://github.com/irvan-putra/munyuk/issues/9)
 - The pet's line from an on-device model, no cost per interaction; speed, memory and battery on a cheap phone decide it, with the numbers on the [Daya page](https://vanipy.com/daya/small-models-experiment.html) — [#10](https://github.com/irvan-putra/munyuk/issues/10)
 - A licence line for every model before it ships: YOLOv8n is AGPL-3.0, Silero's voice activity model is non-commercial, the Indonesian Piper voice was trained on a non-commercial dataset — [#11](https://github.com/irvan-putra/munyuk/issues/11)
+- Mutation testing: PIT on the JVM unit tests, the gate and the first measurement — [#13](https://github.com/irvan-putra/munyuk/issues/13)
 
 ## Ruled out
 
