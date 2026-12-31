@@ -10,8 +10,10 @@ and patuh reads those files with no credential at all.
     python3 tools/coverage_point.py --istanbul coverage/coverage-summary.json
     python3 tools/coverage_point.py --v8-ranges coverage-browser.json
 
-One point per run, keyed on the run id, so a re-run of the same workflow - or a
-second run of this script in the same job - does not duplicate it:
+One point per run and per measurement: a re-run of the same workflow does not duplicate
+the run, and a run that measured the same commit, tree and figures as a point already in
+the file writes nothing at all - which is what makes a record commit that starts another
+run unable to chain (munyuk, 31 December 2026):
 
     {"started": "2026-12-26",
      "points": [{"run_id": "...", "run_at": "...", "statements": 100.0,
