@@ -589,6 +589,24 @@
    "measure": "v8-ranges",
    "commit": "c939fc045054e8f56e786a159646cabf391dcd33",
    "tree": "67e928149d3461fbc24b520befaebfd1690fd7a1"
+  },
+  {
+   "run_id": "53148739606-unit",
+   "run_at": "2027-01-01T14:13:53Z",
+   "statements": 100.0,
+   "statements_covered": 552,
+   "statements_total": 552,
+   "branches": 100.0,
+   "branches_covered": 56,
+   "branches_total": 56,
+   "functions": 100.0,
+   "functions_covered": 42,
+   "functions_total": 42,
+   "lines": 100.0,
+   "lines_covered": 87,
+   "lines_total": 87,
+   "commit": "c939fc045054e8f56e786a159646cabf391dcd33",
+   "tree": "9fdcb38e583d15e0bf67725a1f440b6fe4b8c982"
   }
  ]
 }
